@@ -112,6 +112,19 @@ h2{
   padding:14px 16px;font-size:14.5px;line-height:1.75;margin:0 0 14px;
 }
 .card .fix b{font-weight:700}
+.result-box{
+  border:1px solid var(--line);border-radius:8px;
+  padding:14px 16px;margin:0 0 14px;
+}
+.result-box .cap{font-size:13px;font-weight:700;color:var(--blue);margin:0 0 2px}
+.result-status{font-size:16px;font-weight:700;margin:0 0 2px}
+.result-detail{font-size:14.5px;line-height:1.7;color:var(--muted);margin:0}
+.eval-box{
+  background:var(--blue-light);border-radius:8px;
+  padding:14px 16px;font-size:14.5px;line-height:1.75;margin:0 0 14px;
+}
+.eval-box b{font-weight:700}
+.eval-box.pending{background:#fff;border:1px dashed #ccc;color:var(--muted)}
 .open-link{
   display:inline-block;font-size:14.5px;font-weight:600;text-decoration:none;
   padding:10px 18px;border-radius:8px;
@@ -254,6 +267,22 @@ function getInputs(){
   };
 }
 
+// 검색 결과는 네이버·구글에서 직접 검색해서 채워 넣습니다.
+// found가 true면 찾았어요(칭찬), false면 안 찾았어요(해결 방법), null이면 확인 중입니다.
+// detail에는 실제 검색에서 확인된 내용을 적습니다.
+const searchResults={
+  map:{found:null,detail:''},
+  area:{found:null,detail:''},
+  ai:{found:null,detail:''},
+  home:{found:null,detail:''}
+};
+function setSearchResult(key,found,detail){
+  if(!searchResults[key]) return;
+  searchResults[key]={found:!!found,detail:detail||''};
+  if(document.querySelector('.step[data-step="2"]').classList.contains('active')) renderReport();
+}
+window.setChurchSearchResult=setSearchResult;
+
 function buildItems(d){
   const mapQ=d.name;
   const areaQ=d.area+' 교회';
@@ -261,35 +290,43 @@ function buildItems(d){
   const homeUrl=normalizeUrl(d.home);
   return [
     {
+      id:'map',
       title:'지도에서 찾기',
       query:mapQ,
       linkText:'네이버 지도에서 검색 결과 보기',
       link:'https://map.naver.com/v5/search/'+encodeURIComponent(mapQ),
-      warn:'지도에서 교회 이름, 주소, 전화번호가 틀리거나 안 보이면 문제입니다.',
+      problem:'지도에서 교회 이름, 주소, 전화번호가 틀리거나 안 보이면 문제입니다.',
+      praise:'지도에 교회 이름, 주소, 전화번호가 맞게 나옵니다. 처음 오는 분이 길을 잃지 않고 찾아올 수 있습니다.',
       fix:'네이버 지도에서 교회 정보 수정을 신청하세요. 주소와 전화번호를 홈페이지와 똑같이 맞추세요.'
     },
     {
+      id:'area',
       title:'동네에서 찾기',
       query:areaQ,
       linkText:'구글에서 검색 결과 보기',
       link:'https://www.google.com/search?q='+encodeURIComponent(areaQ),
-      warn:'동네 이름과 함께 검색했을 때 우리 교회가 검색 결과에 안 나오면 문제입니다.',
+      problem:'동네 이름과 함께 검색했을 때 우리 교회가 검색 결과에 안 나오면 문제입니다.',
+      praise:'동네 이름으로 검색했을 때 우리 교회가 검색 결과에 나옵니다. 동네에서 교회를 찾는 분이 우리 교회를 만날 수 있습니다.',
       fix:'홈페이지 제목과 첫 문장에 동네 이름을 넣으세요. 예: “'+d.area+'에 있는 '+d.name+'”. 지도 정보도 같은 동네 이름으로 맞추세요.'
     },
     {
+      id:'ai',
       title:'AI에게 물어보기',
       query:aiQ,
       linkText:'챗GPT에서 물어보기',
       link:'https://chatgpt.com/',
-      warn:'AI 답변에 우리 교회가 안 나오면, AI에게 물어보는 분은 우리 교회를 모른 채 지나갑니다.',
+      problem:'AI 답변에 우리 교회가 안 나오면, AI에게 물어보는 분은 우리 교회를 모른 채 지나갑니다.',
+      praise:'AI 답변에 우리 교회가 나옵니다. AI에게 물어보는 분도 우리 교회를 만날 수 있습니다.',
       fix:'홈페이지와 지도에 교회 이름, 동네, 예배 시간을 똑같이 적으세요. AI는 여러 곳에서 같은 정보가 확인될 때 교회를 답에 넣습니다.'
     },
     {
+      id:'home',
       title:'홈페이지 첫 화면',
       query:homeUrl ? homeUrl : '홈페이지 주소를 적지 않으셨습니다',
       linkText:'홈페이지 바로 가기',
       link:homeUrl || '',
-      warn:'첫 화면에 교회 이름, 지역, 예배 시간이 안 보이면, 처음 오는 분은 언제 가야 할지 모른 채 돌아섭니다.',
+      problem:'첫 화면에 교회 이름, 지역, 예배 시간이 안 보이면, 처음 오는 분은 언제 가야 할지 모른 채 돌아섭니다.',
+      praise:'첫 화면에 교회 이름, 동네, 예배 시간이 보입니다. 처음 오는 분이 언제 가야 할지 바로 알 수 있습니다.',
       fix:'첫 화면 맨 위에 교회 이름, 동네, 예배 시간을 적으세요. 아래로 스크롤하지 않아도 보여야 합니다.'
     }
   ];
@@ -333,21 +370,60 @@ function renderReport(){
     q.textContent='“'+it.query+'”';
     card.appendChild(q);
 
-    const warn=document.createElement('p');
-    warn.className='warn';
-    const wb=document.createElement('b');
-    wb.textContent='이렇게 나오면 문제입니다. ';
-    warn.appendChild(wb);
-    warn.appendChild(document.createTextNode(it.warn));
-    card.appendChild(warn);
+    // (b) 검색 결과 표시 영역
+    const res=searchResults[it.id]||{found:null,detail:''};
+    const rbox=document.createElement('div');
+    rbox.className='result-box';
+    const rcap=document.createElement('p');
+    rcap.className='cap';
+    rcap.textContent='검색 결과';
+    rbox.appendChild(rcap);
+    const rstatus=document.createElement('p');
+    rstatus.className='result-status';
+    const rdetail=document.createElement('p');
+    rdetail.className='result-detail';
+    if(it.id==='home' && !it.link){
+      rstatus.textContent='확인할 수 없습니다';
+      rdetail.textContent='홈페이지 주소를 적지 않으셨습니다. 주소를 적으면 검색 결과를 확인할 수 있습니다.';
+    } else if(res.found===null){
+      rstatus.textContent='검색 결과를 확인하고 있습니다';
+      rdetail.textContent='네이버와 구글에서 직접 검색한 결과를 확인한 뒤 여기에 표시됩니다.';
+    } else if(res.found){
+      rstatus.textContent='찾았어요';
+      rdetail.textContent=res.detail||'';
+    } else {
+      rstatus.textContent='안 찾았어요';
+      rdetail.textContent=(res.detail?res.detail+' ':'')+it.problem;
+    }
+    rbox.appendChild(rstatus);
+    if(rdetail.textContent) rbox.appendChild(rdetail);
+    card.appendChild(rbox);
 
-    const fix=document.createElement('p');
-    fix.className='fix';
-    const fb=document.createElement('b');
-    fb.textContent='해결 방법. ';
-    fix.appendChild(fb);
-    fix.appendChild(document.createTextNode(it.fix));
-    card.appendChild(fix);
+    // (c) 잘된 점 칭찬 / 안된 점 해결 방법
+    const evalBox=document.createElement('div');
+    if(it.id==='home' && !it.link){
+      evalBox.className='eval-box';
+      const fb=document.createElement('b');
+      fb.textContent='해결 방법. ';
+      evalBox.appendChild(fb);
+      evalBox.appendChild(document.createTextNode(it.fix));
+    } else if(res.found===null){
+      evalBox.className='eval-box pending';
+      evalBox.textContent='검색 결과를 확인한 뒤, 잘된 점과 해결 방법을 여기에 알려드립니다.';
+    } else if(res.found){
+      evalBox.className='eval-box';
+      const gb=document.createElement('b');
+      gb.textContent='잘된 점. ';
+      evalBox.appendChild(gb);
+      evalBox.appendChild(document.createTextNode(it.praise));
+    } else {
+      evalBox.className='eval-box';
+      const fb=document.createElement('b');
+      fb.textContent='해결 방법. ';
+      evalBox.appendChild(fb);
+      evalBox.appendChild(document.createTextNode(it.fix));
+    }
+    card.appendChild(evalBox);
 
     if(it.link){
       const a=document.createElement('a');
@@ -357,11 +433,6 @@ function renderReport(){
       a.rel='noopener';
       a.textContent=it.linkText+' ↗';
       card.appendChild(a);
-    } else {
-      const noHome=document.createElement('p');
-      noHome.className='warn';
-      noHome.textContent='홈페이지 주소를 적으면, 처음 오는 분이 바로 찾아갈 수 있는 링크를 여기에 보여드립니다.';
-      card.appendChild(noHome);
     }
 
     cardsEl.appendChild(card);
@@ -408,9 +479,13 @@ document.getElementById('copyResult').addEventListener('click',function(){
   lines.push('');
   currentItems.forEach(it=>{
     lines.push('['+it.title+']');
+    const res=searchResults[it.id]||{found:null,detail:''};
+    const status=res.found===null?'검색 결과: 확인 중':res.found?'검색 결과: 찾았어요':'검색 결과: 안 찾았어요';
     lines.push('검색어: '+it.query);
-    lines.push('이렇게 나오면 문제입니다: '+it.warn);
-    lines.push('해결 방법: '+it.fix);
+    lines.push(status+(res.detail?' — '+res.detail:''));
+    if(res.found===null) lines.push('잘된 점 / 해결 방법: 검색 결과를 확인한 뒤 알려드립니다.');
+    else if(res.found) lines.push('잘된 점: '+it.praise);
+    else lines.push('해결 방법: '+it.fix);
     if(it.link) lines.push('검색 결과 보기: '+it.link);
     lines.push('');
   });
