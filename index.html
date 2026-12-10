@@ -337,14 +337,16 @@ function getInputs(){
 let liveResults={map:null,area:null};
 let reportToken=0;
 
-async function fetchSearch(kind,q){
+async function fetchSearch(kind,q,area){
   try{
-    const res=await fetch('/api/search?kind='+kind+'&q='+encodeURIComponent(q));
+    let u='/api/search?kind='+kind+'&q='+encodeURIComponent(q);
+    if(area) u+='&area='+encodeURIComponent(area);
+    const res=await fetch(u);
     const data=await res.json();
     if(!data.configured) return {state:'unconfigured',items:[],total:0};
     if(!data.ok) return {state:'error',items:[],total:0};
     if(!data.items || data.items.length===0) return {state:'empty',items:[],total:0};
-    return {state:'ok',items:data.items,total:data.total||data.items.length};
+    return {state:'ok',items:data.items,total:data.total||data.items.length,sections:data.sections||null,targetRank:(typeof data.targetRank==='number'?data.targetRank:null)};
   }catch(e){
     return {state:'error',items:[],total:0};
   }
@@ -367,17 +369,28 @@ function buildItems(d){
   // 결과가 아직 없으면(가져오는 중이거나 가져오지 못했으면) 판단하지 않습니다.
   let mapGood=null, mapVerdict='', mapReason='', mapPraise='', mapProblem='', mapSteps=[];
   if(mapLive && mapLive.state==='ok'){
-    const inAreaIdx=mapLive.items.findIndex(function(it){ return ((it.address||'')+(it.title||'')+(it.description||'')).indexOf(d.area)!==-1; });
-    if(inAreaIdx>=0){
+    const targetRank=mapLive.targetRank;
+    if(targetRank===1){
       mapGood=true;
       mapVerdict='찾을 수 있습니다';
-      mapReason='네이버에서 “'+d.name+'”을 검색했더니 모두 '+mapLive.total+'개가 나왔습니다. '+orderSentence(mapLive.items)+' 그중 '+(inAreaIdx+1)+'번째에 “'+d.area+'”가 들어간 우리 교회가 있습니다.';
-      mapPraise='네이버 지도에서 우리 교회를 찾을 수 있습니다. 주소에 동네 이름이 들어 있어 같은 이름의 교회와 구분됩니다.';
+      mapReason='네이버에서 “'+d.name+'”을 검색했더니 처음 '+mapLive.total+'개가 나왔습니다. '+orderSentence(mapLive.items)+' 1번째가 우리 교회입니다.';
+      mapPraise='네이버 지도에서 우리 교회를 찾을 수 있습니다. 같은 이름의 교회보다 앞에 나옵니다.';
+    } else if(typeof targetRank==='number'){
+      mapGood=false;
+      mapVerdict='찾기 어렵습니다';
+      mapReason='네이버에서 “'+d.name+'”을 검색했더니 처음 '+mapLive.total+'개가 나왔습니다. '+orderSentence(mapLive.items)+' 우리 교회는 '+targetRank+'번째에 나옵니다.';
+      mapProblem='같은 이름의 교회가 여러 개 나오고, 우리 교회는 '+targetRank+'번째에 나옵니다. 처음 오는 분이 우리 교회를 찾기 어렵습니다.';
+      mapSteps=[
+        '네이버 지도에서 우리 교회 정보를 등록하거나, 틀린 정보는 수정 신청을 하세요.',
+        '주소와 전화번호를 홈페이지와 똑같이 적으세요.',
+        '홈페이지 제목 첫머리에 “'+d.area+'”를 넣으세요.',
+        '수정이 반영됐는지 다른 휴대전화로 “'+d.name+'”을 다시 검색해 확인하세요.'
+      ];
     } else {
       mapGood=false;
       mapVerdict='찾기 어렵습니다';
-      mapReason='네이버에서 “'+d.name+'”을 검색했더니 모두 '+mapLive.total+'개가 나왔습니다. '+orderSentence(mapLive.items)+' 그중 “'+d.area+'”가 들어간 곳은 없습니다.';
-      mapProblem='같은 이름의 교회가 여러 개 나오고, 그중 “'+d.area+'”가 들어간 곳이 없습니다. 처음 오는 분이 우리 교회를 찾기 어렵습니다.';
+      mapReason='네이버에서 “'+d.name+'”을 검색했더니 처음 '+mapLive.total+'개가 나왔습니다. '+orderSentence(mapLive.items)+' 그중 우리 교회가 어디인지 알 수 없습니다.';
+      mapProblem='같은 이름의 교회가 여러 개 나오고, 그중 우리 교회가 어디인지 알 수 없습니다. 처음 오는 분이 우리 교회를 찾기 어렵습니다.';
       mapSteps=[
         '네이버 지도에서 우리 교회 정보를 등록하거나, 틀린 정보는 수정 신청을 하세요.',
         '주소와 전화번호를 홈페이지와 똑같이 적으세요.',
@@ -853,32 +866,59 @@ function renderReport(){
       } else {
         const src=document.createElement('p');
         src.className='src';
-        src.textContent=it.id==='map'?'네이버에서 가져온 결과입니다. 처음 5개입니다.':'구글에서 가져온 결과입니다. 처음 5개입니다.';
+        src.textContent=it.id==='map'?'네이버에서 가져온 결과입니다. 광고를 제외했습니다.':'구글에서 가져온 결과입니다. 처음 5개입니다.';
         card.appendChild(src);
-        const list=document.createElement('div');
-        list.className='results';
-        live.items.forEach(function(r){
-          const ri=document.createElement('div');
-          ri.className='result-item';
-          const rt=document.createElement('p');
-          rt.className='r-title';
-          rt.textContent=r.title;
-          ri.appendChild(rt);
-          if(r.address){
-            const ra=document.createElement('p');
-            ra.className='r-addr';
-            ra.textContent=r.address;
-            ri.appendChild(ra);
-          }
-          if(r.description){
-            const rd=document.createElement('p');
-            rd.className='r-desc';
-            rd.textContent=r.description;
-            ri.appendChild(rd);
-          }
-          list.appendChild(ri);
-        });
-        card.appendChild(list);
+        if(live.sections && live.sections.length){
+          live.sections.forEach(function(sec){
+            const sh=document.createElement('p');
+            sh.className='sec-h';
+            sh.textContent=sec.heading;
+            card.appendChild(sh);
+            const list=document.createElement('div');
+            list.className='results';
+            sec.items.forEach(function(r,i){
+              const ri=document.createElement('div');
+              ri.className='result-item';
+              const rt=document.createElement('p');
+              rt.className='r-title';
+              rt.textContent=sec.numbered?(i+1)+'. '+r.title:r.title;
+              ri.appendChild(rt);
+              if(r.address){
+                const ra=document.createElement('p');
+                ra.className='r-addr';
+                ra.textContent=r.address;
+                ri.appendChild(ra);
+              }
+              list.appendChild(ri);
+            });
+            card.appendChild(list);
+          });
+        } else {
+          const list=document.createElement('div');
+          list.className='results';
+          live.items.forEach(function(r){
+            const ri=document.createElement('div');
+            ri.className='result-item';
+            const rt=document.createElement('p');
+            rt.className='r-title';
+            rt.textContent=r.title;
+            ri.appendChild(rt);
+            if(r.address){
+              const ra=document.createElement('p');
+              ra.className='r-addr';
+              ra.textContent=r.address;
+              ri.appendChild(ra);
+            }
+            if(r.description){
+              const rd=document.createElement('p');
+              rd.className='r-desc';
+              rd.textContent=r.description;
+              ri.appendChild(rd);
+            }
+            list.appendChild(ri);
+          });
+          card.appendChild(list);
+        }
       }
     } else {
       const note=document.createElement('p');
@@ -985,7 +1025,7 @@ function goResult(){
   resultPage=0;
   renderReport();
   showStep(2);
-  fetchSearch('local', d.name).then(function(r){
+  fetchSearch('local', d.name, d.area).then(function(r){
     if(myToken!==reportToken) return;
     liveResults.map=r;
     renderReport();

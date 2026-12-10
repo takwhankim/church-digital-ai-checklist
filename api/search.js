@@ -1,12 +1,11 @@
-// 검색 결과를 SerpAPI로 가져오는 Vercel 서버 함수입니다.
-// 지도에서 찾기: engine=naver (네이버 검색 결과)
-// 동네에서 찾기: engine=google (구글 검색 결과)
-// 키는 환경 변수 SERPAPI_API_KEY에서만 읽습니다.
-// 키가 없으면 {configured:false}를 돌려줍니다. 키를 파일, 대화창, 로그에 적지 않습니다.
+// 검색 결과를 가져오는 Vercel 서버 함수입니다.
+// 네이버 지도에서 찾기: 네이버 검색 페이지를 직접 가져옵니다. 키가 필요 없고 비용이 들지 않습니다.
+// 구글에서 찾기: SerpAPI로 가져옵니다. 키는 환경 변수 SERPAPI_API_KEY에서만 읽습니다.
+// 키가 없으면 구글은 {configured:false}를 돌려줍니다. 키를 파일, 대화창, 로그에 적지 않습니다.
 
 function stripTags(s) {
   return String(s || '')
-    .replace(/<[^>]*>/g, '')
+    .replace(/<[^>]*>/g, '|')
     .replace(/&quot;/g, '"')
     .replace(/&#39;/g, "'")
     .replace(/&amp;/g, '&')
@@ -16,20 +15,164 @@ function stripTags(s) {
     .trim();
 }
 
+function decodeEntities(s) {
+  return String(s || '')
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/&amp;/g, '&')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&nbsp;/g, ' ')
+    .trim();
+}
+
+async function fetchNaverHtml(query) {
+  const url = 'https://search.naver.com/search.naver?query=' + encodeURIComponent(query);
+  const r = await fetch(url, {
+    headers: {
+      'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36',
+      'Accept-Language': 'ko-KR,ko;q=0.9'
+    }
+  });
+  if (!r.ok) return null;
+  return await r.text();
+}
+
+// 네이버 검색 페이지에서 플레이스(지도) 결과를 순서대로 뽑습니다.
+// 각 장소는 map.naver.com place 링크로 구분됩니다. 거리(km)는 보는 사람 위치마다 달라서 빼고,
+// 동네 이름, 도로명 주소, 전화번호만 남깁니다.
+function parseNaverPlaces(htmlText) {
+  const idRe = /map\.naver\.com\/p\/search\/[^"']*\/place\/(\d+)/g;
+  const ids = [];
+  let m;
+  while ((m = idRe.exec(htmlText)) !== null) {
+    if (ids.indexOf(m[1]) === -1) ids.push(m[1]);
+  }
+  const poss = ids
+    .map(function (pid) { return { pid: pid, pos: htmlText.indexOf('place/' + pid) }; })
+    .filter(function (x) { return x.pos >= 0; })
+    .sort(function (a, b) { return a.pos - b.pos; });
+  const places = [];
+  for (let i = 0; i < poss.length; i++) {
+    const start = poss[i].pos;
+    const end = (i + 1 < poss.length) ? poss[i + 1].pos : start + 4000;
+    const seg = htmlText.slice(start, end);
+    const text = stripTags(seg);
+    const parts = text.split('|').map(function (p) { return p.trim(); }).filter(Boolean);
+    while (parts.length && (/place\/\d/.test(parts[0]) || parts[0].indexOf('?') === 0 || /^https?:/.test(parts[0]))) parts.shift();
+    if (!parts.length) continue;
+    const name = parts[0];
+    if (!name) continue;
+    const phonePart = parts.find(function (p) { return /^\d{2,3}-\d{3,4}-\d{4}$/.test(p) || /^0507-\d{4}-\d{4}$/.test(p); });
+    const phone = phonePart || '';
+    const detailIdx = parts.indexOf('상세주소');
+    const neighborhood = detailIdx > 0 ? parts[detailIdx - 1] : '';
+    const roadM = seg.match(/data-line-description="([^"]+)"/);
+    let road = roadM ? decodeEntities(roadM[1]) : '';
+    if (road && name && road.endsWith(' ' + name)) road = road.slice(0, road.length - name.length - 1).trim();
+    const addrParts = [];
+    if (neighborhood) addrParts.push(neighborhood);
+    if (road) addrParts.push(road);
+    if (phone) addrParts.push(phone);
+    places.push({ title: name, address: addrParts.join(' · '), placeId: poss[i].pid });
+    if (places.length >= 6) break;
+  }
+  return places;
+}
+
+// 네이버 검색 페이지에서 웹사이트 결과를 순서대로 뽑습니다.
+// 웹사이트 링크는 data-nlog-area="urB_coR.w.link" 로 구분되고, cr_rank_legacy가 순서입니다.
+function parseNaverWeb(htmlText) {
+  const re = /<a[^>]*href="(https?:\/\/[^"]+)"[^>]*data-nlog-area="urB_coR\.w\.link"[^>]*data-nlog-params="\{[^"]*?cr_rank_legacy[^"]*?&quot;(\d+)&quot;[^"]*?\}"[^>]*>([\s\S]*?)<\/a>/g;
+  const seen = {};
+  let m;
+  while ((m = re.exec(htmlText)) !== null) {
+    const url = m[1];
+    const rank = parseInt(m[2], 10);
+    let title = m[3].replace(/<[^>]*>/g, '').trim().replace(/새 창 열림/g, '').trim();
+    title = decodeEntities(title);
+    if (title && !(rank in seen)) seen[rank] = { title: title, url: url };
+  }
+  return Object.keys(seen).sort(function (a, b) { return a - b; }).map(function (k) { return seen[k]; });
+}
+
+async function naverSearch(q, area) {
+  const htmlText = await fetchNaverHtml(q);
+  if (!htmlText) return { ok: false, error: 'fetch failed' };
+  const places = parseNaverPlaces(htmlText);
+  const web = parseNaverWeb(htmlText);
+  let targetRank = null;
+  let targetId = null;
+  if (area) {
+    try {
+      const htmlArea = await fetchNaverHtml(area + ' ' + q);
+      if (htmlArea) {
+        const areaPlaces = parseNaverPlaces(htmlArea);
+        if (areaPlaces.length) {
+          targetId = areaPlaces[0].placeId;
+          const idx = places.findIndex(function (p) { return p.placeId === targetId; });
+          if (idx >= 0) targetRank = idx + 1;
+        }
+      }
+    } catch (e) {
+      // 동네 이름으로 찾는 데 실패해도 이름만으로 찾은 결과는 그대로 보여줍니다.
+    }
+  }
+  const sections = [];
+  if (places.length) {
+    sections.push({
+      heading: '플레이스',
+      numbered: true,
+      items: places.map(function (p) { return { title: p.title, address: p.address }; })
+    });
+  }
+  if (web.length) {
+    sections.push({
+      heading: '웹사이트',
+      numbered: true,
+      items: web.slice(0, 5).map(function (w) {
+        return { title: w.title, address: w.url.replace(/^https?:\/\//, '') };
+      })
+    });
+  }
+  return {
+    ok: true,
+    kind: 'local',
+    engine: 'naver-direct',
+    query: q,
+    total: places.length,
+    items: places.map(function (p) { return { title: p.title, address: p.address }; }),
+    sections: sections,
+    targetRank: targetRank,
+    targetId: targetId
+  };
+}
+
 module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
+  const kind = req.query && req.query.kind === 'local' ? 'local' : 'web';
+  const q = String(req.query && req.query.q ? req.query.q : '').trim();
+  const area = String(req.query && req.query.area ? req.query.area : '').trim();
+  if (!q) {
+    return res.status(400).json({ configured: true, ok: false, error: 'missing query' });
+  }
+  if (kind === 'local') {
+    try {
+      const result = await naverSearch(q, area);
+      if (!result.ok) {
+        return res.status(200).json({ configured: true, ok: false, error: result.error || 'fetch failed' });
+      }
+      return res.status(200).json(Object.assign({ configured: true }, result));
+    } catch (e) {
+      console.error('naver fetch failed');
+      return res.status(200).json({ configured: true, ok: false, error: 'fetch failed' });
+    }
+  }
   const key = process.env.SERPAPI_API_KEY;
   if (!key) {
     return res.status(200).json({ configured: false });
   }
-  const kind = req.query && req.query.kind === 'local' ? 'local' : 'web';
-  const q = String(req.query && req.query.q ? req.query.q : '').trim();
-  if (!q) {
-    return res.status(400).json({ configured: true, ok: false, error: 'missing query' });
-  }
-  const engine = kind === 'local' ? 'naver' : 'google';
-  const param = kind === 'local' ? 'query' : 'q';
-  const url = 'https://serpapi.com/search.json?engine=' + engine + '&' + param + '=' + encodeURIComponent(q) + '&num=5&api_key=' + encodeURIComponent(key);
+  const url = 'https://serpapi.com/search.json?engine=google&q=' + encodeURIComponent(q) + '&num=5&api_key=' + encodeURIComponent(key);
   try {
     const r = await fetch(url);
     if (!r.ok) {
@@ -59,7 +202,7 @@ module.exports = async (req, res) => {
       configured: true,
       ok: true,
       kind: kind,
-      engine: engine,
+      engine: 'google',
       query: q,
       total: total,
       items: items
