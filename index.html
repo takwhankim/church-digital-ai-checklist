@@ -153,10 +153,12 @@ h2{
   flex:1;text-align:center;display:inline-block;font-size:15px;font-weight:700;text-decoration:none;
   padding:14px 10px;border-radius:6px;color:#fff;
 }
-.buy-links a:first-child{background:#e91e63}
-.buy-links a:first-child:hover{background:#c2185b}
-.buy-links a:last-child{background:#ef5350}
-.buy-links a:last-child:hover{background:#e53935}
+.buy-links a:nth-child(1){background:#ff5722}
+.buy-links a:nth-child(1):hover{background:#e64a19}
+.buy-links a:nth-child(2){background:#e91e63}
+.buy-links a:nth-child(2):hover{background:#c2185b}
+.buy-links a:nth-child(3){background:#ef5350}
+.buy-links a:nth-child(3):hover{background:#e53935}
 .copy-result-row{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:24px 0 0}
 .copy-result-row p{font-size:13.5px;color:var(--muted);margin:0}
 .nav{
@@ -242,6 +244,7 @@ h2{
 <p>여기에 나온 네 가지 해결 방법은 끝까지 알려드렸습니다. 교회가 검색과 AI 시대에 준비할 더 많은 방법은 책에 있습니다.</p>
 <p class="bib">『교회 디지털 AI: 기술은 교회를 어떻게 바꿨을까』 김택환 지음 · 샘솟는기쁨 · 352쪽</p>
 <div class="buy-links">
+<a href="https://www.yes24.com/product/goods/202157364" target="_blank" rel="noopener">예스24에서 보기</a>
 <a href="https://www.aladin.co.kr/shop/wproduct.aspx?ItemId=407828983" target="_blank" rel="noopener">알라딘에서 보기</a>
 <a href="https://product.kyobobook.co.kr/detail/S000222043750" target="_blank" rel="noopener">교보문고에서 보기</a>
 </div>
@@ -1213,6 +1216,7 @@ document.getElementById('copyResult').addEventListener('click',function(){
   });
   lines.push('더 많은 방법은 책에 있습니다.');
   lines.push('『교회 디지털 AI: 기술은 교회를 어떻게 바꿨을까』 김택환 지음 · 샘솟는기쁨 · 352쪽');
+  lines.push('예스24: https://www.yes24.com/product/goods/202157364');
   lines.push('알라딘: https://www.aladin.co.kr/shop/wproduct.aspx?ItemId=407828983');
   lines.push('교보문고: https://product.kyobobook.co.kr/detail/S000222043750');
   const text=lines.join('\n');
