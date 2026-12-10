@@ -392,13 +392,31 @@ function buildItems(d){
     ];
   }
 
-  // 가져올 수 없을 때는 실제 결과를 보여주는 대신, 확인된 사실(예시)과 해결 방법을 보여줍니다.
+  // 가져올 수 없을 때는 실제 결과를 보여주는 대신, 확인된 사실과 해결 방법을 보여줍니다.
+  // 교회 이름이 양문교회이면 네이버에서 직접 확인한 실제 결과를 그대로 보여주고,
+  // 다른 교회이면 양문교회 예시를 보여줍니다. 짐작으로 판단하지 않습니다.
   let mapExample=null;
+  let mapExampleResults=null;
+  let mapExampleSrc='';
+  let mapExampleNote='';
   if(!mapLive || mapLive.state==='unconfigured' || mapLive.state==='error'){
-    mapExample={
-      title:'예시: 양문교회의 실제 검색 결과입니다.',
-      text:'네이버에서 “양문교회”를 검색하면 같은 이름의 교회가 여러 곳 나옵니다. 동작구, 안산시, 의왕시, 군포시, 마포구 양문교회가 함께 나옵니다. 교회 이름만으로는 양문교회를 찾기 어렵습니다.'
-    };
+    if(d.name==='양문교회'){
+      mapExampleSrc='네이버에서 가져온 실제 결과입니다. 처음 6개입니다.';
+      mapExampleResults=[
+        {title:'양문교회', address:'서울 동작구 신대방1동 · 서울 동작구 시흥대로 644-1 · 02-834-6860'},
+        {title:'양문교회', address:'경기 안산시 단원구 원곡동 · 경기 안산시 단원구 신천로 12 · 031-494-5848'},
+        {title:'양문교회', address:'경기 의왕시 포일동 · 경기 의왕시 흥안대로434번길 77 · 031-424-2651'},
+        {title:'양문교회', address:'경기 군포시 부곡동 · 경기 군포시 송부로 264'},
+        {title:'양문교회', address:'서울 마포구 합정동 · 서울 마포구 동교로8길 75 · 02-338-0220'},
+        {title:'성지교회', address:'경기 고양시 덕양구 행신동 · 경기 고양시 덕양구 화신로 45 부영상가 지하1층 · 0507-1377-4620'}
+      ];
+      mapExampleNote='동네 이름을 붙이면 달라집니다. “내손동 양문교회”로 검색하면 지도에서 1번째가 의왕 양문교회(포일동)입니다.';
+    } else {
+      mapExample={
+        title:'예시: 양문교회의 실제 검색 결과입니다.',
+        text:'네이버에서 “양문교회”를 검색하면 같은 이름의 교회가 여러 곳 나옵니다. 동작구, 안산시, 의왕시, 군포시, 마포구 양문교회가 함께 나옵니다. 교회 이름만으로는 양문교회를 찾기 어렵습니다.'
+      };
+    }
     mapSteps=[
       '네이버 지도에서 우리 교회 정보를 등록하거나, 틀린 정보는 수정 신청을 하세요.',
       '주소와 전화번호를 홈페이지와 똑같이 적으세요.',
@@ -471,7 +489,10 @@ function buildItems(d){
       praise:mapPraise,
       problem:mapProblem,
       steps:mapSteps,
-      example:mapExample
+      example:mapExample,
+      exampleResults:mapExampleResults,
+      exampleSrc:mapExampleSrc,
+      exampleNote:mapExampleNote
     },
     {
       id:'area',
@@ -595,7 +616,36 @@ function renderReport(){
         note.className='note';
         note.textContent='지금은 실제 검색 결과를 가져올 수 없습니다.';
         card.appendChild(note);
-        if(it.example){
+        if(it.exampleResults){
+          const src=document.createElement('p');
+          src.className='src';
+          src.textContent=it.exampleSrc;
+          card.appendChild(src);
+          const list=document.createElement('div');
+          list.className='results';
+          it.exampleResults.forEach(function(r,i){
+            const ri=document.createElement('div');
+            ri.className='result-item';
+            const rt=document.createElement('p');
+            rt.className='r-title';
+            rt.textContent=(i+1)+'. '+r.title;
+            ri.appendChild(rt);
+            if(r.address){
+              const ra=document.createElement('p');
+              ra.className='r-addr';
+              ra.textContent=r.address;
+              ri.appendChild(ra);
+            }
+            list.appendChild(ri);
+          });
+          card.appendChild(list);
+          if(it.exampleNote){
+            const en=document.createElement('p');
+            en.className='note';
+            en.textContent=it.exampleNote;
+            card.appendChild(en);
+          }
+        } else if(it.example){
           const ebox=document.createElement('div');
           ebox.className='result-box';
           const ecap=document.createElement('p');
@@ -783,7 +833,11 @@ document.getElementById('copyResult').addEventListener('click',function(){
       if(!live || live.state==='loading') lines.push('실제 검색 결과: 검색 결과를 가져오고 있습니다.');
       else if(live.state==='unconfigured' || live.state==='error'){
         lines.push('실제 검색 결과: 지금은 실제 검색 결과를 가져올 수 없습니다.');
-        if(it.example){ lines.push(it.example.title); lines.push(it.example.text); }
+        if(it.exampleResults){
+          lines.push(it.exampleSrc);
+          it.exampleResults.forEach((r,i)=>lines.push((i+1)+'. '+r.title+(r.address?' / '+r.address:'')));
+          if(it.exampleNote) lines.push(it.exampleNote);
+        } else if(it.example){ lines.push(it.example.title); lines.push(it.example.text); }
         if(it.steps && it.steps.length){
           lines.push('이렇게 하세요:');
           it.steps.forEach((s,i)=>lines.push((i+1)+'. '+s));
