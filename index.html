@@ -179,6 +179,8 @@ h2{
 .page-nav .page-prog{flex:1;text-align:center;font-size:13px;font-weight:500;color:var(--muted);margin:0}
 .page-nav .page-prog b{color:var(--blue);font-weight:700}
 .card .sec-h{font-size:14px;font-weight:700;margin:16px 0 4px}
+.card .chips{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 8px}
+.card .chip{background:#f1f5f9;border:1px solid var(--line);border-radius:999px;padding:8px 14px;font-size:14px}
 </style>
 </head>
 <body>
@@ -429,7 +431,7 @@ function buildItems(d){
         {heading:'이미지', numbered:false, items:[
           {title:'교회 사진', address:'남원 · 충주 · 송귀여 · 서충주 · 천안 · 광주 · 서울'}
         ]},
-        {heading:'관련 검색어', numbered:false, note:'관련 검색어는 모두 3쪽입니다.', items:[
+        {heading:'관련 검색어', numbered:false, layout:'chips', note:'관련 검색어는 모두 3쪽입니다.', items:[
           {title:'산본양문교회'},
           {title:'남원 양문교회'},
           {title:'서울 양문교회'},
@@ -519,7 +521,7 @@ function buildItems(d){
           {title:'예배시간안내 - 양문교회', address:'www.yangmun.or.kr · 주일1부예배 오전 7:30'},
           {title:'섬기는 사람들 - 양문교회', address:'www.yangmoon.org'}
         ]},
-        {heading:'관련 검색어', numbered:false, items:[
+        {heading:'관련 검색어', numbered:false, layout:'chips', items:[
           {title:'양문교회 담임목사 청빙'},
           {title:'시흥 양문 교회'},
           {title:'양문 교회 이단'},
@@ -564,6 +566,20 @@ function buildItems(d){
     aiReason='갈뫼교회, 의왕제일교회, 의왕사랑의교회, 효민교회, 새중앙교회, 포도원교회 순으로 나옵니다.';
     aiProblem='AI가 추천한 교회 6곳에 양문교회가 없습니다.';
   }
+
+  // 홈페이지가 있으면 있는 홈페이지를 고치는 방법부터, 없으면 만드는 것부터 알려줍니다.
+  // 검색 결과에 홈페이지가 나오면 있는 것으로 봅니다. 양문교회는 검색 결과에 홈페이지가 나옵니다.
+  const aiHasHome=!!homeUrl || d.name==='양문교회';
+  const aiSteps=aiHasHome?[
+    '홈페이지에 교회 이름 “'+d.name+'”, 동네 “'+d.area+'”, 예배 시간을 똑같이 적으세요.',
+    '지도 정보와 홈페이지 정보가 서로 같은지 확인하세요.',
+    'AI에 “'+d.area+' 근처 교회 추천해줘”라고 물어보고 우리 교회가 나오는지 확인하세요.'
+  ]:[
+    '홈페이지를 만드세요. 없으면 지도 정보부터 만드세요.',
+    '홈페이지에 교회 이름 “'+d.name+'”, 동네 “'+d.area+'”, 예배 시간을 똑같이 적으세요.',
+    '지도 정보와 홈페이지 정보가 서로 같은지 확인하세요.',
+    'AI에 “'+d.area+' 근처 교회 추천해줘”라고 물어보고 우리 교회가 나오는지 확인하세요.'
+  ];
 
   // 홈페이지 첫 화면: 양문교회이면 실제 홈페이지 첫 화면을 확인한 결과로 판단합니다.
   // 양문교회 홈페이지(yangmoon.org) 첫 화면에는 교회 이름과 주일 설교 동영상은 보이지만,
@@ -639,12 +655,7 @@ function buildItems(d){
       reason:aiReason,
       praise:'홈페이지가 있어 AI가 교회 이름, 동네, 예배 시간을 참고할 수 있습니다.',
       problem:aiProblem,
-      steps:[
-        '홈페이지를 만드세요. 없으면 지도 정보부터 만드세요.',
-        '홈페이지에 교회 이름 “'+d.name+'”, 동네 “'+d.area+'”, 예배 시간을 똑같이 적으세요.',
-        '지도 정보와 홈페이지 정보가 서로 같은지 확인하세요.',
-        'AI에 “'+d.area+' 근처 교회 추천해줘”라고 물어보고 우리 교회가 나오는지 확인하세요.'
-      ]
+      steps:aiSteps,
     },
     {
       id:'home',
@@ -746,24 +757,36 @@ function renderReport(){
             sh.className='sec-h';
             sh.textContent=sec.heading;
             card.appendChild(sh);
-            const list=document.createElement('div');
-            list.className='results';
-            sec.items.forEach(function(r,i){
-              const ri=document.createElement('div');
-              ri.className='result-item';
-              const rt=document.createElement('p');
-              rt.className='r-title';
-              rt.textContent=sec.numbered?(i+1)+'. '+r.title:r.title;
-              ri.appendChild(rt);
-              if(r.address){
-                const ra=document.createElement('p');
-                ra.className='r-addr';
-                ra.textContent=r.address;
-                ri.appendChild(ra);
-              }
-              list.appendChild(ri);
-            });
-            card.appendChild(list);
+            if(sec.layout==='chips'){
+              const chips=document.createElement('div');
+              chips.className='chips';
+              sec.items.forEach(function(r){
+                const c=document.createElement('span');
+                c.className='chip';
+                c.textContent=r.title;
+                chips.appendChild(c);
+              });
+              card.appendChild(chips);
+            } else {
+              const list=document.createElement('div');
+              list.className='results';
+              sec.items.forEach(function(r,i){
+                const ri=document.createElement('div');
+                ri.className='result-item';
+                const rt=document.createElement('p');
+                rt.className='r-title';
+                rt.textContent=sec.numbered?(i+1)+'. '+r.title:r.title;
+                ri.appendChild(rt);
+                if(r.address){
+                  const ra=document.createElement('p');
+                  ra.className='r-addr';
+                  ra.textContent=r.address;
+                  ri.appendChild(ra);
+                }
+                list.appendChild(ri);
+              });
+              card.appendChild(list);
+            }
             if(sec.note){
               const sn=document.createElement('p');
               sn.className='note';
