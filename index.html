@@ -175,6 +175,10 @@ h2{
 .btn-prev{background:#fff;color:var(--ink);border-color:#ddd}
 .btn-prev:hover{border-color:var(--ink)}
 .btn:disabled{opacity:.4;cursor:default}
+.page-nav{display:flex;align-items:center;gap:12px;margin:20px 0 0}
+.page-nav .page-prog{flex:1;text-align:center;font-size:13px;font-weight:500;color:var(--muted);margin:0}
+.page-nav .page-prog b{color:var(--blue);font-weight:700}
+.card .sec-h{font-size:14px;font-weight:700;margin:16px 0 4px}
 </style>
 </head>
 <body>
@@ -351,7 +355,7 @@ function orderSentence(items){
 
 function buildItems(d){
   const mapQ=d.name;
-  const areaQ=d.area+' 교회';
+  const areaQ=d.name;
   const aiQ=d.area+' 근처 교회 추천해줘';
   const homeUrl=normalizeUrl(d.home);
   const mapLive=liveResults.map;
@@ -396,20 +400,43 @@ function buildItems(d){
   // 교회 이름이 양문교회이면 네이버에서 직접 확인한 실제 결과를 그대로 보여주고,
   // 다른 교회이면 양문교회 예시를 보여줍니다. 짐작으로 판단하지 않습니다.
   let mapExample=null;
-  let mapExampleResults=null;
+  let mapExampleSections=null;
   let mapExampleSrc='';
   let mapExampleNote='';
   let mapFinding=null;
   if(!mapLive || mapLive.state==='unconfigured' || mapLive.state==='error'){
     if(d.name==='양문교회'){
-      mapExampleSrc='네이버에서 가져온 실제 결과입니다. 처음 6개입니다.';
-      mapExampleResults=[
-        {title:'양문교회', address:'서울 동작구 신대방1동 · 서울 동작구 시흥대로 644-1 · 02-834-6860'},
-        {title:'양문교회', address:'경기 안산시 단원구 원곡동 · 경기 안산시 단원구 신천로 12 · 031-494-5848'},
-        {title:'양문교회', address:'경기 의왕시 포일동 · 경기 의왕시 흥안대로434번길 77 · 031-424-2651'},
-        {title:'양문교회', address:'경기 군포시 부곡동 · 경기 군포시 송부로 264'},
-        {title:'양문교회', address:'서울 마포구 합정동 · 서울 마포구 동교로8길 75 · 02-338-0220'},
-        {title:'성지교회', address:'경기 고양시 덕양구 행신동 · 경기 고양시 덕양구 화신로 45 부영상가 지하1층 · 0507-1377-4620'}
+      mapExampleSrc='네이버에서 가져온 실제 결과입니다. 광고를 제외했습니다.';
+      mapExampleSections=[
+        {heading:'플레이스', numbered:true, note:'플레이스는 모두 5쪽입니다.', items:[
+          {title:'양문교회', address:'서울 동작구 신대방1동 · 서울 동작구 시흥대로 644-1 · 02-834-6860'},
+          {title:'양문교회', address:'경기 안산시 단원구 원곡동 · 경기 안산시 단원구 신천로 12 · 031-494-5848'},
+          {title:'양문교회', address:'경기 의왕시 포일동 · 경기 의왕시 흥안대로434번길 77 · 031-424-2651'},
+          {title:'양문교회', address:'경기 군포시 부곡동 · 경기 군포시 송부로 264'},
+          {title:'양문교회', address:'서울 마포구 합정동 · 서울 마포구 동교로8길 75 · 02-338-0220'},
+          {title:'성지교회', address:'경기 고양시 덕양구 행신동 · 경기 고양시 덕양구 화신로 45 부영상가 지하1층 · 0507-1377-4620'}
+        ]},
+        {heading:'웹사이트', numbered:true, items:[
+          {title:'양문교회', address:'www.yangmoon.org · 경기 의왕시 흥안대로434번길 77 · TEL (031) 424-0644'},
+          {title:'양문교회', address:'www.yangmun.or.kr · 양문교회 홈페이지에 오신것을 환영합니다.'}
+        ]},
+        {heading:'네이버 클립', numbered:false, items:[
+          {title:'[CBS 뉴스] 백석총회 장종현 설립자'},
+          {title:'[CBS 뉴스] 예장합동 제111회 총회'},
+          {title:'2026 양문교회 부흥회'},
+          {title:'경기광주 고산동 양문교회 프로젝트'}
+        ]},
+        {heading:'이미지', numbered:false, items:[
+          {title:'교회 사진', address:'남원 · 충주 · 송귀여 · 서충주 · 천안 · 광주 · 서울'}
+        ]},
+        {heading:'관련 검색어', numbered:false, note:'관련 검색어는 모두 3쪽입니다.', items:[
+          {title:'산본양문교회'},
+          {title:'남원 양문교회'},
+          {title:'서울 양문교회'},
+          {title:'충주 양문교회'},
+          {title:'경기광주 양문교회'},
+          {title:'오산 양문교회'}
+        ]}
       ];
       mapExampleNote='동네 이름을 붙이면 달라집니다. “내손동 양문교회”로 검색하면 지도에서 1번째가 의왕 양문교회(포일동)입니다.';
       mapFinding={verdict:'내손동 양문교회(의왕시 포일동)는 3번째에 나옵니다.', reason:'앞에 동작구 양문교회와 안산 양문교회가 있습니다.'};
@@ -430,34 +457,34 @@ function buildItems(d){
   // 동네에서 찾기: 구글 검색 결과로만 판단합니다.
   let areaGood=null, areaVerdict='', areaReason='', areaPraise='', areaProblem='', areaSteps=[];
   if(areaLive && areaLive.state==='ok'){
-    const nameIdx=areaLive.items.findIndex(function(it){ return ((it.title||'')+(it.description||'')).indexOf(d.name)!==-1; });
-    if(nameIdx>=0){
+    const areaIdx=areaLive.items.findIndex(function(it){ return ((it.title||'')+(it.description||'')+(it.address||'')).indexOf(d.area)!==-1; });
+    if(areaIdx>=0){
       areaGood=true;
       areaVerdict='찾을 수 있습니다';
-      areaReason='구글에서 “'+d.area+' 교회”를 검색했더니 모두 '+areaLive.total+'개가 나왔습니다. '+orderSentence(areaLive.items)+' 그중 '+(nameIdx+1)+'번째에 우리 교회 이름이 들어간 결과가 있습니다.';
-      areaPraise='구글에서 동네 이름으로 검색했을 때 우리 교회가 나옵니다.';
+      areaReason='구글에서 “'+d.name+'”을 검색했더니 모두 '+areaLive.total+'개가 나왔습니다. '+orderSentence(areaLive.items)+' 그중 '+(areaIdx+1)+'번째에 동네 이름이 들어간 결과가 있습니다.';
+      areaPraise='구글에서 교회 이름으로 검색했을 때 우리 교회가 나옵니다.';
     } else {
       areaGood=false;
       areaVerdict='찾기 어렵습니다';
-      areaReason='구글에서 “'+d.area+' 교회”를 검색했더니 모두 '+areaLive.total+'개가 나왔습니다. '+orderSentence(areaLive.items)+' 그중 우리 교회 이름이 들어간 결과가 없습니다.';
-      areaProblem='구글에서 동네 이름으로 검색했을 때 우리 교회가 나오지 않습니다. 처음 오는 분이 동네 이름으로 검색하면 우리 교회를 찾기 어렵습니다.';
+      areaReason='구글에서 “'+d.name+'”을 검색했더니 모두 '+areaLive.total+'개가 나왔습니다. '+orderSentence(areaLive.items)+' 그중 동네 이름이 들어간 결과가 없습니다.';
+      areaProblem='구글에서 교회 이름으로 검색했을 때 동네 이름이 들어간 결과가 없습니다. 처음 오는 분이 우리 교회를 찾기 어렵습니다.';
       areaSteps=[
         '홈페이지 제목 첫머리에 “'+d.area+'”를 넣으세요.',
         '홈페이지 첫 문장에도 “'+d.area+'”를 넣으세요.',
         '지도 정보의 이름도 홈페이지 제목과 똑같이 맞추세요.',
-        '“'+d.area+' 교회”로 검색해 우리 교회가 나오는지 확인하세요.'
+        '“'+d.name+'”로 검색해 우리 교회가 나오는지 확인하세요.'
       ];
     }
   } else if(areaLive && areaLive.state==='empty'){
     areaGood=false;
     areaVerdict='찾기 어렵습니다';
-    areaReason='구글에서 “'+d.area+' 교회”를 검색했더니 결과가 없습니다.';
-    areaProblem='네이버에서 동네 이름으로 검색했을 때 결과가 없습니다. 처음 오는 분이 동네 이름으로 검색하면 우리 교회를 찾기 어렵습니다.';
+    areaReason='구글에서 “'+d.name+'”을 검색했더니 결과가 없습니다.';
+    areaProblem='구글에서 교회 이름으로 검색했을 때 결과가 없습니다. 처음 오는 분이 우리 교회를 찾기 어렵습니다.';
     areaSteps=[
       '홈페이지 제목 첫머리에 “'+d.area+'”를 넣으세요.',
       '홈페이지 첫 문장에도 “'+d.area+'”를 넣으세요.',
       '지도 정보의 이름도 홈페이지 제목과 똑같이 맞추세요.',
-      '“'+d.area+' 교회”로 검색해 우리 교회가 나오는지 확인하세요.'
+      '“'+d.name+'”로 검색해 우리 교회가 나오는지 확인하세요.'
     ];
   }
 
@@ -465,22 +492,46 @@ function buildItems(d){
   // 교회 이름이 양문교회이고 동네가 내손동이면 구글에서 직접 확인한 실제 결과를 그대로 보여주고,
   // 다른 경우이면 양문교회 예시를 보여줍니다. 짐작으로 판단하지 않습니다.
   let areaExample=null;
-  let areaExampleResults=null;
+  let areaExampleSections=null;
   let areaExampleSrc='';
   let areaExampleNote='';
   let areaFinding=null;
   if(!areaLive || areaLive.state==='unconfigured' || areaLive.state==='error'){
     if(d.name==='양문교회' && d.area==='내손동'){
-      areaExampleSrc='구글에서 가져온 실제 결과입니다. 처음 5개입니다.';
-      areaExampleResults=[
-        {title:'의왕시 내손동 대흥교회', address:'YouTube'},
-        {title:'갈뫼교회', address:'www.galmoi.com'},
-        {title:'복음만이 당신에게 허락된 유일한 기쁨입니다', address:'hbtcchannel.com'},
-        {title:'의왕사랑의교회 / 교회소개 / 찾아오는 길', address:'www.sarang-church.or.kr'},
-        {title:'알곡교회 - 경기 의왕시 교회', address:'ch114.kr'}
+      areaExampleSrc='구글에서 가져온 실제 결과입니다. 광고를 제외했습니다.';
+      areaExampleSections=[
+        {heading:'웹사이트', numbered:true, items:[
+          {title:'양문교회', address:'www.yangmoon.or.kr · 서울시 동작구 시흥대로 644-1'},
+          {title:'양문교회', address:'www.yangmun.or.kr · 양문교회 예배시간을 안내합니다.'}
+        ]},
+        {heading:'장소', numbered:true, items:[
+          {title:'양문교회', address:'4.8★ (33) · 시흥대로 644-1 · 02-834-6860'},
+          {title:'양문교회', address:'5.0★ (4) · 합정동 400-14'},
+          {title:'양문교회', address:'리뷰 없음 · 신월4동 524-7 · 02-2607-0057'}
+        ]},
+        {heading:'웹사이트', numbered:true, items:[
+          {title:'담임목사 소개', address:'www.yangmoon.or.kr'},
+          {title:'양문교회 / 말씀과 찬양 / 주일예배 말씀', address:'www.yangmun.or.kr'},
+          {title:'양문교회', address:'www.yangmoon.org'},
+          {title:'양문교회', address:'YouTube · 매주 주일 1부 오전 7:00 / 2부 오전 9:30 / 3부 오전 11:30'},
+          {title:'양문교회', address:'www.yangmoon.net · 경기도 안산시 단원구 신천로 12 · Tel 031-494-5848'},
+          {title:'국내 선교', address:'www.yangmoon.or.kr'},
+          {title:'예배시간안내 - 양문교회', address:'www.yangmun.or.kr · 주일1부예배 오전 7:30'},
+          {title:'섬기는 사람들 - 양문교회', address:'www.yangmoon.org'}
+        ]},
+        {heading:'관련 검색어', numbered:false, items:[
+          {title:'양문교회 담임목사 청빙'},
+          {title:'시흥 양문 교회'},
+          {title:'양문 교회 이단'},
+          {title:'양문교회 남원'},
+          {title:'서울 양문교회'},
+          {title:'양문 교회 광주'},
+          {title:'양문교회 송귀여'},
+          {title:'양문교회 의왕'}
+        ]}
       ];
-      areaExampleNote='지도에는 효민교회, 갈뫼교회, 대흥교회가 나옵니다. “내손동 양문교회”처럼 교회 이름을 함께 검색하면 1번째가 의왕 양문교회입니다.';
-      areaFinding={verdict:'“내손동 교회”로 검색하면 양문교회가 처음 5개에 나오지 않습니다.', reason:'1번째는 대흥교회, 2번째는 갈뫼교회입니다. 지도에도 양문교회가 없습니다.'};
+      areaExampleNote='동네 이름을 붙이면 달라집니다. “내손동 양문교회”로 검색하면 1번째가 의왕 양문교회입니다.';
+      areaFinding={verdict:'구글에서 “양문교회”로 검색하면 1번째는 동작구 양문교회입니다.', reason:'의왕 양문교회(yangmoon.org)는 그 아래 웹사이트 목록에 나옵니다. 장소에도 의왕 양문교회가 없습니다.'};
     } else {
       areaExample={
         title:'예시: 양문교회의 실제 검색 결과입니다.',
@@ -491,7 +542,7 @@ function buildItems(d){
       '홈페이지 제목 첫머리에 “'+d.area+'”를 넣으세요.',
       '홈페이지 첫 문장에도 “'+d.area+'”를 넣으세요.',
       '지도 정보의 이름도 홈페이지 제목과 똑같이 맞추세요.',
-      '“'+d.area+' 교회”로 검색해 우리 교회가 나오는지 확인하세요.'
+      '“'+d.name+'”로 검색해 우리 교회가 나오는지 확인하세요.'
     ];
   }
 
@@ -548,15 +599,15 @@ function buildItems(d){
       problem:mapProblem,
       steps:mapSteps,
       example:mapExample,
-      exampleResults:mapExampleResults,
+      exampleSections:mapExampleSections,
       exampleSrc:mapExampleSrc,
       exampleNote:mapExampleNote,
       finding:mapFinding
     },
     {
       id:'area',
-      title:'구글에서 동네 이름으로 찾기',
-      what:'처음 오는 분이 구글에 동네 이름으로 교회를 검색할 때, 우리 교회가 나오는지 확인합니다.',
+      title:'구글에서 찾기',
+      what:'처음 오는 분이 구글에 교회 이름을 칠 때, 우리 교회가 나오는지 확인합니다.',
       query:areaQ,
       queryLabel:'검색어',
       kind:'api',
@@ -568,7 +619,7 @@ function buildItems(d){
       problem:areaProblem,
       steps:areaSteps,
       example:areaExample,
-      exampleResults:areaExampleResults,
+      exampleSections:areaExampleSections,
       exampleSrc:areaExampleSrc,
       exampleNote:areaExampleNote,
       finding:areaFinding
@@ -621,6 +672,7 @@ function buildItems(d){
 }
 
 let currentItems=[];
+let resultPage=0;
 
 function renderReport(){
   const d=getInputs();
@@ -637,7 +689,7 @@ function renderReport(){
   if(rest.length) summaryEl.appendChild(document.createTextNode('  '+rest.join(' · ')));
 
   cardsEl.innerHTML='';
-  items.forEach(it=>{
+  items.forEach(function(it,idx){
     const card=document.createElement('div');
     card.className='card';
 
@@ -665,7 +717,7 @@ function renderReport(){
     // 1) 실제 검색 결과
     if(it.kind==='api'){
       const live=it.live;
-      const hasRealExample=!!(it.exampleResults && (!live || live.state==='unconfigured' || live.state==='error'));
+      const hasRealExample=!!(it.exampleSections && (!live || live.state==='unconfigured' || live.state==='error'));
       if(!hasRealExample){
         const secCap=document.createElement('p');
         secCap.className='cap';
@@ -678,35 +730,47 @@ function renderReport(){
         note.textContent='검색 결과를 가져오고 있습니다.';
         card.appendChild(note);
       } else if(live.state==='unconfigured' || live.state==='error'){
-        if(!it.exampleResults){
+        if(!it.exampleSections){
           const note=document.createElement('p');
           note.className='note';
           note.textContent='지금은 실제 검색 결과를 가져올 수 없습니다.';
           card.appendChild(note);
         }
-        if(it.exampleResults){
+        if(it.exampleSections){
           const src=document.createElement('p');
           src.className='src';
           src.textContent=it.exampleSrc;
           card.appendChild(src);
-          const list=document.createElement('div');
-          list.className='results';
-          it.exampleResults.forEach(function(r,i){
-            const ri=document.createElement('div');
-            ri.className='result-item';
-            const rt=document.createElement('p');
-            rt.className='r-title';
-            rt.textContent=(i+1)+'. '+r.title;
-            ri.appendChild(rt);
-            if(r.address){
-              const ra=document.createElement('p');
-              ra.className='r-addr';
-              ra.textContent=r.address;
-              ri.appendChild(ra);
+          it.exampleSections.forEach(function(sec){
+            const sh=document.createElement('p');
+            sh.className='sec-h';
+            sh.textContent=sec.heading;
+            card.appendChild(sh);
+            const list=document.createElement('div');
+            list.className='results';
+            sec.items.forEach(function(r,i){
+              const ri=document.createElement('div');
+              ri.className='result-item';
+              const rt=document.createElement('p');
+              rt.className='r-title';
+              rt.textContent=sec.numbered?(i+1)+'. '+r.title:r.title;
+              ri.appendChild(rt);
+              if(r.address){
+                const ra=document.createElement('p');
+                ra.className='r-addr';
+                ra.textContent=r.address;
+                ri.appendChild(ra);
+              }
+              list.appendChild(ri);
+            });
+            card.appendChild(list);
+            if(sec.note){
+              const sn=document.createElement('p');
+              sn.className='note';
+              sn.textContent=sec.note;
+              card.appendChild(sn);
             }
-            list.appendChild(ri);
           });
-          card.appendChild(list);
           if(it.finding){
             const fbox=document.createElement('div');
             fbox.className='result-box';
@@ -851,8 +915,34 @@ function renderReport(){
       }
     }
 
+    if(idx!==resultPage) card.style.display='none';
     cardsEl.appendChild(card);
   });
+
+  const nav=document.createElement('div');
+  nav.className='page-nav';
+  if(resultPage>0){
+    const prev=document.createElement('button');
+    prev.className='btn btn-prev';
+    prev.textContent='← 이전';
+    prev.addEventListener('click',function(){ resultPage--; renderReport(); window.scrollTo(0,0); });
+    nav.appendChild(prev);
+  }
+  const prog=document.createElement('p');
+  prog.className='page-prog';
+  const pb=document.createElement('b');
+  pb.textContent=(resultPage+1)+' / '+items.length;
+  prog.appendChild(pb);
+  prog.appendChild(document.createTextNode(' · '+items[resultPage].title));
+  nav.appendChild(prog);
+  if(resultPage<items.length-1){
+    const next=document.createElement('button');
+    next.className='btn btn-next';
+    next.textContent='다음 →';
+    next.addEventListener('click',function(){ resultPage++; renderReport(); window.scrollTo(0,0); });
+    nav.appendChild(next);
+  }
+  cardsEl.appendChild(nav);
 }
 
 function goResult(){
@@ -869,6 +959,7 @@ function goResult(){
     map:{state:'loading',items:[],total:0},
     area:{state:'loading',items:[],total:0}
   };
+  resultPage=0;
   renderReport();
   showStep(2);
   fetchSearch('local', d.name).then(function(r){
@@ -876,7 +967,7 @@ function goResult(){
     liveResults.map=r;
     renderReport();
   });
-  fetchSearch('web', d.area+' 교회').then(function(r){
+  fetchSearch('web', d.name).then(function(r){
     if(myToken!==reportToken) return;
     liveResults.area=r;
     renderReport();
@@ -917,9 +1008,13 @@ document.getElementById('copyResult').addEventListener('click',function(){
       const live=it.live;
       if(!live || live.state==='loading') lines.push('실제 검색 결과: 검색 결과를 가져오고 있습니다.');
       else if(live.state==='unconfigured' || live.state==='error'){
-        if(it.exampleResults){
+        if(it.exampleSections){
           lines.push(it.exampleSrc);
-          it.exampleResults.forEach((r,i)=>lines.push((i+1)+'. '+r.title+(r.address?' / '+r.address:'')));
+          it.exampleSections.forEach(function(sec){
+            lines.push('['+sec.heading+']');
+            sec.items.forEach((r,i)=>lines.push((sec.numbered?(i+1)+'. ':'- ')+r.title+(r.address?' / '+r.address:'')));
+            if(sec.note) lines.push(sec.note);
+          });
           if(it.finding) lines.push('확인 결과: '+it.finding.verdict+' '+it.finding.reason);
           if(it.exampleNote) lines.push(it.exampleNote);
         } else {
