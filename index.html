@@ -326,8 +326,8 @@ function getInputs(){
 }
 
 // 네이버 검색 결과는 /api/search 로 가져옵니다.
-// 키가 없으면 화면에 "검색 결과를 가져오지 못했습니다"라고만 보여주고,
-// 짐작으로 판단하지 않습니다.
+// 키가 없으면 화면에 실제 결과를 가져올 수 없다고 알리고,
+// 확인된 사실(예시)과 해결 방법을 보여줍니다. 짐작으로 판단하지 않습니다.
 let liveResults={map:null,area:null};
 let reportToken=0;
 
@@ -392,6 +392,21 @@ function buildItems(d){
     ];
   }
 
+  // 가져올 수 없을 때는 실제 결과를 보여주는 대신, 확인된 사실(예시)과 해결 방법을 보여줍니다.
+  let mapExample=null;
+  if(!mapLive || mapLive.state==='unconfigured' || mapLive.state==='error'){
+    mapExample={
+      title:'예시: 양문교회의 실제 검색 결과입니다.',
+      text:'네이버에서 “양문교회”를 검색하면 같은 이름의 교회가 여러 곳 나옵니다. 동작구, 안산시, 의왕시, 군포시, 마포구 양문교회가 함께 나옵니다. 교회 이름만으로는 양문교회를 찾기 어렵습니다.'
+    };
+    mapSteps=[
+      '네이버 지도에서 우리 교회 정보를 등록하거나, 틀린 정보는 수정 신청을 하세요.',
+      '주소와 전화번호를 홈페이지와 똑같이 적으세요.',
+      '홈페이지 제목 첫머리에 “'+d.area+'”를 넣으세요.',
+      '수정이 반영됐는지 다른 휴대전화로 “'+d.name+'”을 다시 검색해 확인하세요.'
+    ];
+  }
+
   // 동네에서 찾기: 구글 검색 결과로만 판단합니다.
   let areaGood=null, areaVerdict='', areaReason='', areaPraise='', areaProblem='', areaSteps=[];
   if(areaLive && areaLive.state==='ok'){
@@ -426,6 +441,21 @@ function buildItems(d){
     ];
   }
 
+  // 가져올 수 없을 때는 실제 결과를 보여주는 대신, 확인된 사실(예시)과 해결 방법을 보여줍니다.
+  let areaExample=null;
+  if(!areaLive || areaLive.state==='unconfigured' || areaLive.state==='error'){
+    areaExample={
+      title:'예시: 양문교회의 실제 검색 결과입니다.',
+      text:'구글에서 “내손동 양문교회”처럼 동네 이름과 교회 이름을 함께 검색하면 1번째가 의왕 양문교회입니다. 동네 이름을 붙이면 양문교회를 찾을 수 있습니다.'
+    };
+    areaSteps=[
+      '홈페이지 제목 첫머리에 “'+d.area+'”를 넣으세요.',
+      '홈페이지 첫 문장에도 “'+d.area+'”를 넣으세요.',
+      '지도 정보의 이름도 홈페이지 제목과 똑같이 맞추세요.',
+      '“'+d.area+' 교회”로 검색해 우리 교회가 나오는지 확인하세요.'
+    ];
+  }
+
   return [
     {
       id:'map',
@@ -440,7 +470,8 @@ function buildItems(d){
       reason:mapReason,
       praise:mapPraise,
       problem:mapProblem,
-      steps:mapSteps
+      steps:mapSteps,
+      example:mapExample
     },
     {
       id:'area',
@@ -455,7 +486,8 @@ function buildItems(d){
       reason:areaReason,
       praise:areaPraise,
       problem:areaProblem,
-      steps:areaSteps
+      steps:areaSteps,
+      example:areaExample
     },
     {
       id:'ai',
@@ -561,8 +593,36 @@ function renderReport(){
       } else if(live.state==='unconfigured' || live.state==='error'){
         const note=document.createElement('p');
         note.className='note';
-        note.textContent='검색 결과를 가져오지 못했습니다.';
+        note.textContent='지금은 실제 검색 결과를 가져올 수 없습니다.';
         card.appendChild(note);
+        if(it.example){
+          const ebox=document.createElement('div');
+          ebox.className='result-box';
+          const ecap=document.createElement('p');
+          ecap.className='cap';
+          ecap.textContent=it.example.title;
+          ebox.appendChild(ecap);
+          const edetail=document.createElement('p');
+          edetail.className='result-detail';
+          edetail.textContent=it.example.text;
+          ebox.appendChild(edetail);
+          card.appendChild(ebox);
+        }
+        if(it.steps && it.steps.length){
+          const fix=document.createElement('div');
+          fix.className='fix';
+          const fb=document.createElement('b');
+          fb.textContent='이렇게 하세요.';
+          fix.appendChild(fb);
+          const ol=document.createElement('ol');
+          it.steps.forEach(s=>{
+            const li=document.createElement('li');
+            li.textContent=s;
+            ol.appendChild(li);
+          });
+          fix.appendChild(ol);
+          card.appendChild(fix);
+        }
       } else if(live.state==='empty'){
         const note=document.createElement('p');
         note.className='note';
@@ -721,7 +781,14 @@ document.getElementById('copyResult').addEventListener('click',function(){
     if(it.kind==='api'){
       const live=it.live;
       if(!live || live.state==='loading') lines.push('실제 검색 결과: 검색 결과를 가져오고 있습니다.');
-      else if(live.state==='unconfigured' || live.state==='error') lines.push('실제 검색 결과: 검색 결과를 가져오지 못했습니다.');
+      else if(live.state==='unconfigured' || live.state==='error'){
+        lines.push('실제 검색 결과: 지금은 실제 검색 결과를 가져올 수 없습니다.');
+        if(it.example){ lines.push(it.example.title); lines.push(it.example.text); }
+        if(it.steps && it.steps.length){
+          lines.push('이렇게 하세요:');
+          it.steps.forEach((s,i)=>lines.push((i+1)+'. '+s));
+        }
+      }
       else if(live.state==='empty') lines.push('실제 검색 결과: 검색 결과가 없습니다.');
       else {
         lines.push('실제 검색 결과 ('+(it.id==='map'?'네이버':'구글')+', 처음 5개):');
