@@ -127,10 +127,20 @@ h2{
 .eval-box.pending{background:#fff;border:1px dashed #ccc;color:var(--muted)}
 .open-link{
   display:inline-block;font-size:14.5px;font-weight:600;text-decoration:none;
-  padding:10px 18px;border-radius:8px;
+  padding:10px 18px;border-radius:8px;margin:0 0 14px;
   background:var(--blue);color:#fff;
 }
 .open-link:hover{background:#1d4ed8}
+.ask{margin:0 0 12px}
+.ask .q{font-size:15px;font-weight:700;margin:0 0 10px}
+.ans-btns{display:flex;gap:10px;flex-wrap:wrap}
+.ans-btn{
+  font-family:var(--font);font-size:15px;font-weight:600;
+  padding:11px 18px;border-radius:8px;cursor:pointer;
+  background:#fff;color:var(--ink);border:1px solid #ccc;
+}
+.ans-btn:hover{border-color:var(--ink)}
+.ans-btn.selected{background:var(--blue);border-color:var(--blue);color:#fff}
 .book-box{
   background:var(--blue-light);
   border-radius:8px;
@@ -178,12 +188,14 @@ h2{
 <h1>우리 교회는<br>검색에서 보이나요?</h1>
 <p class="deck">교회 정보를 적어주시면, 처음 오는 분이 보는 검색 화면을 정리해 드립니다.</p>
 
+<h2 style="margin:4px 0 18px">검색 키워드를 적어주세요</h2>
+
 <div class="field">
-<label for="inName">교회 이름</label>
+<label for="inName">검색 키워드 1: 교회 이름</label>
 <input id="inName" type="text" placeholder="예: 서초동행복교회" autocomplete="off">
 </div>
 <div class="field">
-<label for="inArea">동네</label>
+<label for="inArea">검색 키워드 2: 동네</label>
 <input id="inArea" type="text" placeholder="예: 서초동" autocomplete="off">
 </div>
 <div class="field">
@@ -268,8 +280,9 @@ function getInputs(){
 }
 
 // 검색 결과는 네이버·구글에서 직접 검색해서 채워 넣습니다.
-// found가 true면 찾았어요(칭찬), false면 안 찾았어요(해결 방법), null이면 확인 중입니다.
+// found가 true면 찾았어요(칭찬), false면 안 찾았어요(해결 방법), null이면 아직 결과가 없는 상태입니다.
 // detail에는 실제 검색에서 확인된 내용을 적습니다.
+// 방문자가 직접 확인하고 누른 답은 answers 객체에 따로 저장합니다.
 const searchResults={
   map:{found:null,detail:''},
   area:{found:null,detail:''},
@@ -334,6 +347,9 @@ function buildItems(d){
 
 let currentItems=[];
 
+// 방문자가 직접 확인하고 누른 답입니다. null이면 아직 답하지 않은 상태입니다.
+const answers={map:null,area:null,ai:null,home:null};
+
 function renderReport(){
   const d=getInputs();
   const items=buildItems(d);
@@ -370,61 +386,7 @@ function renderReport(){
     q.textContent='“'+it.query+'”';
     card.appendChild(q);
 
-    // (b) 검색 결과 표시 영역
-    const res=searchResults[it.id]||{found:null,detail:''};
-    const rbox=document.createElement('div');
-    rbox.className='result-box';
-    const rcap=document.createElement('p');
-    rcap.className='cap';
-    rcap.textContent='검색 결과';
-    rbox.appendChild(rcap);
-    const rstatus=document.createElement('p');
-    rstatus.className='result-status';
-    const rdetail=document.createElement('p');
-    rdetail.className='result-detail';
-    if(it.id==='home' && !it.link){
-      rstatus.textContent='확인할 수 없습니다';
-      rdetail.textContent='홈페이지 주소를 적지 않으셨습니다. 주소를 적으면 검색 결과를 확인할 수 있습니다.';
-    } else if(res.found===null){
-      rstatus.textContent='검색 결과를 확인하고 있습니다';
-      rdetail.textContent='네이버와 구글에서 직접 검색한 결과를 확인한 뒤 여기에 표시됩니다.';
-    } else if(res.found){
-      rstatus.textContent='찾았어요';
-      rdetail.textContent=res.detail||'';
-    } else {
-      rstatus.textContent='안 찾았어요';
-      rdetail.textContent=(res.detail?res.detail+' ':'')+it.problem;
-    }
-    rbox.appendChild(rstatus);
-    if(rdetail.textContent) rbox.appendChild(rdetail);
-    card.appendChild(rbox);
-
-    // (c) 잘된 점 칭찬 / 안된 점 해결 방법
-    const evalBox=document.createElement('div');
-    if(it.id==='home' && !it.link){
-      evalBox.className='eval-box';
-      const fb=document.createElement('b');
-      fb.textContent='해결 방법. ';
-      evalBox.appendChild(fb);
-      evalBox.appendChild(document.createTextNode(it.fix));
-    } else if(res.found===null){
-      evalBox.className='eval-box pending';
-      evalBox.textContent='검색 결과를 확인한 뒤, 잘된 점과 해결 방법을 여기에 알려드립니다.';
-    } else if(res.found){
-      evalBox.className='eval-box';
-      const gb=document.createElement('b');
-      gb.textContent='잘된 점. ';
-      evalBox.appendChild(gb);
-      evalBox.appendChild(document.createTextNode(it.praise));
-    } else {
-      evalBox.className='eval-box';
-      const fb=document.createElement('b');
-      fb.textContent='해결 방법. ';
-      evalBox.appendChild(fb);
-      evalBox.appendChild(document.createTextNode(it.fix));
-    }
-    card.appendChild(evalBox);
-
+    // (b) 검색 결과 보기 링크 (검색어가 미리 채워진 실제 검색이 새 탭으로 열립니다)
     if(it.link){
       const a=document.createElement('a');
       a.className='open-link';
@@ -433,6 +395,91 @@ function renderReport(){
       a.rel='noopener';
       a.textContent=it.linkText+' ↗';
       card.appendChild(a);
+    }
+
+    const res=searchResults[it.id]||{found:null,detail:''};
+
+    if(res.found!==null){
+      // 직접 검색해서 넣어 준 결과가 있을 때: 그 결과를 표시합니다.
+      const rbox=document.createElement('div');
+      rbox.className='result-box';
+      const rcap=document.createElement('p');
+      rcap.className='cap';
+      rcap.textContent='검색 결과';
+      rbox.appendChild(rcap);
+      const rstatus=document.createElement('p');
+      rstatus.className='result-status';
+      rstatus.textContent=res.found?'찾았어요':'안 찾았어요';
+      rbox.appendChild(rstatus);
+      const rdetail=document.createElement('p');
+      rdetail.className='result-detail';
+      rdetail.textContent=res.found?(res.detail||''):((res.detail?res.detail+' ':'')+it.problem);
+      if(rdetail.textContent) rbox.appendChild(rdetail);
+      card.appendChild(rbox);
+
+      const evalBox=document.createElement('div');
+      evalBox.className='eval-box';
+      if(res.found){
+        const gb=document.createElement('b');
+        gb.textContent='잘된 점. ';
+        evalBox.appendChild(gb);
+        evalBox.appendChild(document.createTextNode(it.praise));
+      } else {
+        const fb=document.createElement('b');
+        fb.textContent='해결 방법. ';
+        evalBox.appendChild(fb);
+        evalBox.appendChild(document.createTextNode(it.fix));
+      }
+      card.appendChild(evalBox);
+    } else {
+      // 검색 결과를 직접 확인한 뒤 답을 누르면, 그에 맞는 칭찬 또는 문제와 해결 방법이 표시됩니다.
+      const ask=document.createElement('div');
+      ask.className='ask';
+      const qEl=document.createElement('p');
+      qEl.className='q';
+      qEl.textContent='검색 결과를 확인하셨나요?';
+      ask.appendChild(qEl);
+      const btns=document.createElement('div');
+      btns.className='ans-btns';
+      const yesBtn=document.createElement('button');
+      yesBtn.type='button';
+      yesBtn.className='ans-btn'+(answers[it.id]===true?' selected':'');
+      yesBtn.textContent='네, 찾았어요';
+      yesBtn.addEventListener('click',()=>{ answers[it.id]=true; renderReport(); });
+      const noBtn=document.createElement('button');
+      noBtn.type='button';
+      noBtn.className='ans-btn'+(answers[it.id]===false?' selected':'');
+      noBtn.textContent='아니요, 안 찾았어요';
+      noBtn.addEventListener('click',()=>{ answers[it.id]=false; renderReport(); });
+      btns.appendChild(yesBtn);
+      btns.appendChild(noBtn);
+      ask.appendChild(btns);
+      card.appendChild(ask);
+
+      if(answers[it.id]===true){
+        const evalBox=document.createElement('div');
+        evalBox.className='eval-box';
+        const gb=document.createElement('b');
+        gb.textContent='잘된 점. ';
+        evalBox.appendChild(gb);
+        evalBox.appendChild(document.createTextNode(it.praise));
+        card.appendChild(evalBox);
+      } else if(answers[it.id]===false){
+        const warn=document.createElement('p');
+        warn.className='warn';
+        const wb=document.createElement('b');
+        wb.textContent='문제. ';
+        warn.appendChild(wb);
+        warn.appendChild(document.createTextNode(it.problem));
+        card.appendChild(warn);
+        const fix=document.createElement('div');
+        fix.className='fix';
+        const fb=document.createElement('b');
+        fb.textContent='해결 방법. ';
+        fix.appendChild(fb);
+        fix.appendChild(document.createTextNode(it.fix));
+        card.appendChild(fix);
+      }
     }
 
     cardsEl.appendChild(card);
@@ -448,6 +495,7 @@ function goResult(){
     return;
   }
   formError.classList.remove('show');
+  Object.keys(answers).forEach(k=>{ answers[k]=null; });
   renderReport();
   showStep(2);
 }
@@ -480,12 +528,13 @@ document.getElementById('copyResult').addEventListener('click',function(){
   currentItems.forEach(it=>{
     lines.push('['+it.title+']');
     const res=searchResults[it.id]||{found:null,detail:''};
-    const status=res.found===null?'검색 결과: 확인 중':res.found?'검색 결과: 찾았어요':'검색 결과: 안 찾았어요';
+    const eff=res.found!==null?res.found:answers[it.id];
+    const status=eff===null?'검색 결과: 아직 답하지 않았어요':eff?'검색 결과: 찾았어요':'검색 결과: 안 찾았어요';
     lines.push('검색어: '+it.query);
     lines.push(status+(res.detail?' — '+res.detail:''));
-    if(res.found===null) lines.push('잘된 점 / 해결 방법: 검색 결과를 확인한 뒤 알려드립니다.');
-    else if(res.found) lines.push('잘된 점: '+it.praise);
-    else lines.push('해결 방법: '+it.fix);
+    if(eff===null) lines.push('잘된 점 / 해결 방법: 답을 선택하면 여기에 표시됩니다.');
+    else if(eff) lines.push('잘된 점: '+it.praise);
+    else { lines.push('문제: '+it.problem); lines.push('해결 방법: '+it.fix); }
     if(it.link) lines.push('검색 결과 보기: '+it.link);
     lines.push('');
   });
