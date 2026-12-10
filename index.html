@@ -31,14 +31,14 @@ a{color:var(--blue);text-decoration:underline;text-underline-offset:3px}
 .page{
   max-width:640px;
   margin:0 auto;
-  padding:56px 24px 48px;
+  padding:56px 24px 120px;
   min-height:100vh;
   min-height:100svh;
   min-height:100dvh;
   display:flex;
   flex-direction:column;
 }
-@media(max-width:640px){.page{padding:28px 20px 20px}}
+@media(max-width:640px){.page{padding:28px 20px 120px}}
 .eyebrow{
   font-size:13px;font-weight:500;color:var(--muted);
   margin:0 0 24px;
@@ -102,7 +102,7 @@ h2{
 .item .t{font-weight:600;font-size:16px;line-height:1.6;letter-spacing:-0.01em}
 .item .d{font-size:14.5px;color:var(--muted);line-height:1.7;margin-top:2px}
 .item:has(input:checked) .t{color:var(--muted)}
-.step{display:none;flex:1;flex-direction:column}
+.step{display:none;flex:1;flex-direction:column;padding-bottom:88px}
 .step.active{display:flex}
 .progress{margin:0 0 24px}
 .pbar{height:2px;background:var(--line);border-radius:1px;overflow:hidden;margin-bottom:10px}
@@ -144,10 +144,12 @@ h2{
 }
 .field input:focus{outline:none;border-color:var(--blue)}
 .nav{
+  position:fixed;bottom:0;left:50%;transform:translateX(-50%);
+  width:100%;max-width:640px;z-index:10;background:#fff;
   display:flex;justify-content:space-between;align-items:center;gap:12px;
-  margin-top:auto;padding-top:16px;padding-bottom:calc(8px + env(safe-area-inset-bottom, 0px));
+  margin-top:0;
+  padding:12px 20px calc(12px + env(safe-area-inset-bottom, 0px));
   border-top:1px solid var(--line);
-  position:sticky;bottom:0;z-index:10;background:#fff;
 }
 .nav .spacer{flex:1}
 .btn{
@@ -190,6 +192,7 @@ h2{
 <p class="meta"><span>15분</span><span>12개 항목</span><span>휴대전화 하나로 충분합니다</span></p>
 <div class="search-mock"><span>“○○ 근처 교회 추천해줘”</span><b>검색</b></div>
 <p class="search-note">되는 것에는 표시만 하세요. 한 단계씩, 한 화면씩 진행합니다.</p>
+<div style="margin:8px 0 24px"><button class="btn btn-next" type="button" data-goto="2" style="width:100%;padding:15px 22px;font-size:16px">시작하기 →</button></div>
 <div class="nav">
 <span class="spacer"></span>
 <button class="btn btn-next" type="button" data-goto="2">시작하기</button>
