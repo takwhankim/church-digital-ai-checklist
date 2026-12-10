@@ -195,7 +195,7 @@ module.exports = async (req, res) => {
   if (!key) {
     return res.status(200).json({ configured: false });
   }
-  const url = 'https://serpapi.com/search.json?engine=google&q=' + encodeURIComponent(q) + '&num=5&api_key=' + encodeURIComponent(key);
+  const url = 'https://serpapi.com/search.json?engine=google&q=' + encodeURIComponent(q) + '&num=5&hl=ko&gl=kr&location=South Korea&api_key=' + encodeURIComponent(key);
   try {
     const r = await fetch(url);
     if (!r.ok) {
