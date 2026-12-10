@@ -225,7 +225,7 @@ h2{
 <span class="step-label">결과</span>
 <h2>확인 결과입니다</h2>
 <p class="summary" id="summary"></p>
-<p class="frame">처음 오는 분은 우리 교회를 네 곳에서 만납니다. 지도에서, 동네 이름으로, AI에게 물어서, 홈페이지에서. 아래에서 하나씩 확인합니다.</p>
+<p class="frame">처음 오는 분은 우리 교회를 네 곳에서 만납니다. 네이버 지도에서, 구글에서 동네 이름으로, AI에게 물어서, 홈페이지에서. 아래에서 하나씩 확인합니다.</p>
 
 <div id="cards"></div>
 
@@ -392,7 +392,7 @@ function buildItems(d){
     ];
   }
 
-  // 동네에서 찾기: 네이버 웹문서 검색 결과로만 판단합니다.
+  // 동네에서 찾기: 구글 검색 결과로만 판단합니다.
   let areaGood=null, areaVerdict='', areaReason='', areaPraise='', areaProblem='', areaSteps=[];
   if(areaLive && areaLive.state==='ok'){
     const nameIdx=areaLive.items.findIndex(function(it){ return ((it.title||'')+(it.description||'')).indexOf(d.name)!==-1; });
@@ -429,8 +429,8 @@ function buildItems(d){
   return [
     {
       id:'map',
-      title:'지도에서 찾기',
-      what:'처음 오는 분이 지도 앱에 교회 이름을 칠 때, 우리 교회가 나오는지 확인합니다.',
+      title:'네이버 지도에서 찾기',
+      what:'처음 오는 분이 네이버 지도에 교회 이름을 칠 때, 우리 교회가 나오는지 확인합니다.',
       query:mapQ,
       queryLabel:'검색어',
       kind:'api',
@@ -444,8 +444,8 @@ function buildItems(d){
     },
     {
       id:'area',
-      title:'동네에서 찾기',
-      what:'처음 오는 분이 동네 이름으로 교회를 검색할 때, 우리 교회가 나오는지 확인합니다.',
+      title:'구글에서 동네 이름으로 찾기',
+      what:'처음 오는 분이 구글에 동네 이름으로 교회를 검색할 때, 우리 교회가 나오는지 확인합니다.',
       query:areaQ,
       queryLabel:'검색어',
       kind:'api',
