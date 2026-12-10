@@ -355,7 +355,7 @@ async function fetchSearch(kind,q,area){
     if(!data.configured) return {state:'unconfigured',items:[],total:0};
     if(!data.ok) return {state:'error',items:[],total:0};
     if(!data.items || data.items.length===0) return {state:'empty',items:[],total:0};
-    return {state:'ok',items:data.items,total:data.total||data.items.length,sections:data.sections||null,targetRank:(typeof data.targetRank==='number'?data.targetRank:null),text:data.text||null};
+    return {state:'ok',items:data.items,total:data.total||data.items.length,sections:data.sections||null,targetRank:(typeof data.targetRank==='number'?data.targetRank:null),text:data.text||null,overview:(typeof data.overview==='boolean'?data.overview:null),churches:data.churches||null};
   }catch(e){
     return {state:'error',items:[],total:0};
   }
@@ -584,22 +584,46 @@ function buildItems(d){
   let aiKind='input';
   let aiLiveCard=null;
   if(aiLive && aiLive.state==='ok'){
-    const churches=aiLive.items.map(function(it){ return it.title; });
-    const foundIdx=churches.findIndex(function(c){ return c.indexOf(d.name)!==-1 || d.name.indexOf(c)!==-1; });
     aiKind='api';
     aiLiveCard=aiLive;
-    aiNote='구글 AI 개요에서 가져온 결과입니다.';
-    if(foundIdx>=0){
-      aiGood=true;
-      aiVerdict='AI가 추천한 교회에 우리 교회가 있습니다';
-      aiReason='AI가 “'+d.area+' 근처 교회 추천해줘”에 답한 교회 '+churches.length+'곳은 '+churches.join(', ')+' 순으로 나옵니다. 우리 교회는 '+(foundIdx+1)+'번째에 나옵니다.';
-      aiProblem='';
-      aiPraise='AI가 추천한 교회에 우리 교회가 나옵니다.';
+    if(aiLive.overview===false){
+      // AI 개요가 없을 때는 구글이 이 질문에 보여주는 일반 결과를 가져옵니다.
+      const churches=aiLive.churches||[];
+      const foundIdx=churches.findIndex(function(c){ return c.indexOf(d.name)!==-1 || d.name.indexOf(c)!==-1; });
+      aiNote='AI가 답을 내놓지 않아서, 구글이 이 질문에 보여주는 결과입니다.';
+      if(foundIdx>=0){
+        aiGood=true;
+        aiVerdict='구글이 이 질문에 보여주는 결과에 우리 교회가 있습니다';
+        aiReason='구글이 “'+d.area+' 근처 교회 추천해줘”에 보여주는 결과에서 우리 교회가 나옵니다.';
+        aiProblem='';
+        aiPraise='구글이 이 질문에 보여주는 결과에 우리 교회가 나옵니다.';
+      } else if(churches.length){
+        aiGood=false;
+        aiVerdict='구글이 이 질문에 보여주는 결과에 우리 교회가 없습니다';
+        aiReason='구글이 “'+d.area+' 근처 교회 추천해줘”에 보여주는 결과에 나오는 교회는 '+churches.join(', ')+'입니다. 우리 교회가 없습니다.';
+        aiProblem='구글이 이 질문에 보여주는 결과에 우리 교회가 없습니다.';
+      } else {
+        aiGood=false;
+        aiVerdict='구글이 이 질문에 보여주는 결과에 우리 교회가 없습니다';
+        aiReason='구글이 “'+d.area+' 근처 교회 추천해줘”에 보여주는 결과에서 교회 이름을 찾을 수 없습니다.';
+        aiProblem='구글이 이 질문에 보여주는 결과에 우리 교회가 없습니다.';
+      }
     } else {
-      aiGood=false;
-      aiVerdict='AI가 추천한 교회 '+churches.length+'곳에 우리 교회가 없습니다';
-      aiReason='AI가 “'+d.area+' 근처 교회 추천해줘”에 답한 교회 '+churches.length+'곳은 '+churches.join(', ')+' 순으로 나옵니다.';
-      aiProblem='AI가 추천한 교회 '+churches.length+'곳에 우리 교회가 없습니다.';
+      const churches=aiLive.items.map(function(it){ return it.title; });
+      const foundIdx=churches.findIndex(function(c){ return c.indexOf(d.name)!==-1 || d.name.indexOf(c)!==-1; });
+      aiNote='구글 AI 개요에서 가져온 결과입니다.';
+      if(foundIdx>=0){
+        aiGood=true;
+        aiVerdict='AI가 추천한 교회에 우리 교회가 있습니다';
+        aiReason='AI가 “'+d.area+' 근처 교회 추천해줘”에 답한 교회 '+churches.length+'곳은 '+churches.join(', ')+' 순으로 나옵니다. 우리 교회는 '+(foundIdx+1)+'번째에 나옵니다.';
+        aiProblem='';
+        aiPraise='AI가 추천한 교회에 우리 교회가 나옵니다.';
+      } else {
+        aiGood=false;
+        aiVerdict='AI가 추천한 교회 '+churches.length+'곳에 우리 교회가 없습니다';
+        aiReason='AI가 “'+d.area+' 근처 교회 추천해줘”에 답한 교회 '+churches.length+'곳은 '+churches.join(', ')+' 순으로 나옵니다.';
+        aiProblem='AI가 추천한 교회 '+churches.length+'곳에 우리 교회가 없습니다.';
+      }
     }
   } else if(d.name==='양문교회' && d.area==='내손동'){
     // AI 개요를 가져오지 못했을 때, 직접 확인한 실제 답으로 판단합니다.
@@ -906,7 +930,7 @@ function renderReport(){
       } else {
         const src=document.createElement('p');
         src.className='src';
-        src.textContent=it.id==='map'?'네이버에서 가져온 결과입니다. 광고를 제외했습니다.':(it.id==='ai'?'구글 AI 개요에서 가져온 결과입니다.':'구글에서 가져온 결과입니다. 처음 5개입니다.');
+        src.textContent=it.id==='map'?'네이버에서 가져온 결과입니다. 광고를 제외했습니다.':(it.id==='ai'?(live.overview===false?'AI가 답을 내놓지 않아서, 구글이 이 질문에 보여주는 결과입니다.':'구글 AI 개요에서 가져온 결과입니다.'):'구글에서 가져온 결과입니다. 처음 5개입니다.');
         card.appendChild(src);
         if(live.sections && live.sections.length){
           live.sections.forEach(function(sec){

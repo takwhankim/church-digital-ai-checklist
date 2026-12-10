@@ -247,7 +247,8 @@ module.exports = async (req, res) => {
   if (kind === 'ai') {
     // 구글 AI 개요는 검색 결과에 바로 들어 있을 때도 있고, page_token으로 따로 가져와야 할 때도 있습니다.
     // page_token은 1분 안에 써야 해서 바로 두 번째로 가져옵니다.
-    const base = 'https://serpapi.com/search.json?hl=ko&gl=kr&location=South Korea&no_cache=true&api_key=' + encodeURIComponent(key);
+    // AI 개요가 없을 때는 구글이 이 질문에 보여주는 일반 검색 결과를 대신 가져옵니다.
+    const base = 'https://serpapi.com/search.json?hl=ko&gl=kr&location=South Korea&api_key=' + encodeURIComponent(key);
     try {
       const r = await fetch(base + '&engine=google&q=' + encodeURIComponent(q) + '&num=5');
       if (!r.ok) {
@@ -265,20 +266,61 @@ module.exports = async (req, res) => {
           if (!data2.error) parsed = parseAiOverview(data2);
         }
       }
-      if (!parsed) {
+      if (parsed) {
+        return res.status(200).json({
+          configured: true,
+          ok: true,
+          kind: 'ai',
+          engine: 'google',
+          query: q,
+          overview: true,
+          text: parsed.text,
+          churches: parsed.churches,
+          items: parsed.churches.map(function (n) { return { title: n, address: '', description: '' }; }),
+          sections: [{ heading: 'AI가 추천한 교회', numbered: true, items: parsed.churches.map(function (n) { return { title: n, address: '' }; }) }],
+          total: parsed.churches.length
+        });
+      }
+      let raw = [];
+      if (Array.isArray(data.local_results) && data.local_results.length > 0) {
+        raw = data.local_results;
+      } else if (Array.isArray(data.organic_results)) {
+        raw = data.organic_results;
+      }
+      if (!raw.length) {
         return res.status(200).json({ configured: true, ok: false, error: 'no ai overview' });
       }
+      const items = raw.slice(0, 5).map(function (it) {
+        return {
+          title: stripTags(it.title),
+          address: stripTags(it.address || ''),
+          description: stripTags(it.snippet || it.description || '')
+        };
+      });
+      const generic = ['예수교대한성결교회', '기독교대한성결교회', '감리교회', '성결교회', '장로교회', '침례교회', '순복음교회', '오순절교회'];
+      const churches = [];
+      items.forEach(function (it) {
+        const hay = (it.title || '') + ' ' + (it.description || '') + ' ' + (it.address || '');
+        const re = /([가-힣]{2,20}교회)/g;
+        let m;
+        while ((m = re.exec(hay)) !== null) {
+          const n = m[1];
+          if (n === '교회') continue;
+          if (generic.indexOf(n) !== -1) continue;
+          if (churches.indexOf(n) === -1) churches.push(n);
+        }
+      });
       return res.status(200).json({
         configured: true,
         ok: true,
         kind: 'ai',
         engine: 'google',
         query: q,
-        text: parsed.text,
-        churches: parsed.churches,
-        items: parsed.churches.map(function (n) { return { title: n, address: '', description: '' }; }),
-        sections: [{ heading: 'AI가 추천한 교회', numbered: true, items: parsed.churches.map(function (n) { return { title: n, address: '' }; }) }],
-        total: parsed.churches.length
+        overview: false,
+        text: null,
+        churches: churches,
+        items: items,
+        total: items.length
       });
     } catch (e) {
       console.error('ai fetch failed');
