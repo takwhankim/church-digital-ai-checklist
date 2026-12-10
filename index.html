@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>우리 교회는 검색에서 보이나요? — 교회 디지털 AI · 무료 검색 진단</title>
-<meta name="description" content="교회 정보를 적어주시면, 처음 오는 분이 보는 검색 화면을 정리해 드립니다.">
+<meta name="description" content="교회 이름과 동네를 적어주세요. 처음 오는 분이 검색에서 우리 교회를 찾을 수 있는지 알려드리고, 안 보이는 곳은 어떻게 고치는지 알려드립니다.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
 :root{
@@ -125,22 +125,6 @@ h2{
 }
 .eval-box b{font-weight:700}
 .eval-box.pending{background:#fff;border:1px dashed #ccc;color:var(--muted)}
-.open-link{
-  display:inline-block;font-size:14.5px;font-weight:600;text-decoration:none;
-  padding:10px 18px;border-radius:8px;margin:0 0 14px;
-  background:var(--blue);color:#fff;
-}
-.open-link:hover{background:#1d4ed8}
-.ask{margin:0 0 12px}
-.ask .q{font-size:15px;font-weight:700;margin:0 0 10px}
-.ans-btns{display:flex;gap:10px;flex-wrap:wrap}
-.ans-btn{
-  font-family:var(--font);font-size:15px;font-weight:600;
-  padding:11px 18px;border-radius:8px;cursor:pointer;
-  background:#fff;color:var(--ink);border:1px solid #ccc;
-}
-.ans-btn:hover{border-color:var(--ink)}
-.ans-btn.selected{background:var(--blue);border-color:var(--blue);color:#fff}
 .book-box{
   background:var(--blue-light);
   border-radius:8px;
@@ -186,7 +170,7 @@ h2{
 <div class="progress"><div class="pbar"><i style="width:50%"></i></div><p class="ptext"><b>1 / 2</b> · 교회 정보 입력</p></div>
 <p class="eyebrow">교회 디지털 AI · 무료 검색 진단</p>
 <h1>우리 교회는<br>검색에서 보이나요?</h1>
-<p class="deck">교회 정보를 적어주시면, 처음 오는 분이 보는 검색 화면을 정리해 드립니다.</p>
+<p class="deck">교회 이름과 동네를 적어주세요. 처음 오는 분이 검색에서 우리 교회를 찾을 수 있는지 알려드리고, 안 보이는 곳은 어떻게 고치는지 알려드립니다.</p>
 
 <h2 style="margin:4px 0 18px">검색 키워드를 적어주세요</h2>
 
@@ -282,7 +266,6 @@ function getInputs(){
 // 검색 결과는 네이버·구글에서 직접 검색해서 채워 넣습니다.
 // found가 true면 찾았어요(칭찬), false면 안 찾았어요(해결 방법), null이면 아직 결과가 없는 상태입니다.
 // detail에는 실제 검색에서 확인된 내용을 적습니다.
-// 방문자가 직접 확인하고 누른 답은 answers 객체에 따로 저장합니다.
 const searchResults={
   map:{found:null,detail:''},
   area:{found:null,detail:''},
@@ -301,54 +284,56 @@ function buildItems(d){
   const areaQ=d.area+' 교회';
   const aiQ=d.area+' 근처 교회 추천해줘';
   const homeUrl=normalizeUrl(d.home);
+  const nameHasArea=d.name.includes(d.area);
   return [
     {
       id:'map',
       title:'지도에서 찾기',
       query:mapQ,
-      linkText:'네이버 지도에서 검색 결과 보기',
-      link:'https://map.naver.com/v5/search/'+encodeURIComponent(mapQ),
-      problem:'지도에서 교회 이름, 주소, 전화번호가 틀리거나 안 보이면 문제입니다.',
-      praise:'지도에 교회 이름, 주소, 전화번호가 맞게 나옵니다. 처음 오는 분이 길을 잃지 않고 찾아올 수 있습니다.',
-      fix:'네이버 지도에서 교회 정보 수정을 신청하세요. 주소와 전화번호를 홈페이지와 똑같이 맞추세요.'
+      good:nameHasArea,
+      verdict:nameHasArea?'찾을 수 있습니다':'찾기 어렵습니다',
+      reason:nameHasArea?'교회 이름에 동네 이름이 들어 있습니다.':'교회 이름에 동네 이름이 없습니다.',
+      praise:'교회 이름에 동네 이름이 들어 있습니다. 처음 오는 분이 지도에서 우리 교회를 찾을 수 있습니다.',
+      problem:'교회 이름에 동네 이름이 없어서 지도에서 찾기 어렵습니다.',
+      fix:'지도 정보와 홈페이지 제목에 동네 이름을 넣으세요. 예: “'+d.area+'에 있는 '+d.name+'”.'
     },
     {
       id:'area',
       title:'동네에서 찾기',
       query:areaQ,
-      linkText:'구글에서 검색 결과 보기',
-      link:'https://www.google.com/search?q='+encodeURIComponent(areaQ),
-      problem:'동네 이름과 함께 검색했을 때 우리 교회가 검색 결과에 안 나오면 문제입니다.',
-      praise:'동네 이름으로 검색했을 때 우리 교회가 검색 결과에 나옵니다. 동네에서 교회를 찾는 분이 우리 교회를 만날 수 있습니다.',
-      fix:'홈페이지 제목과 첫 문장에 동네 이름을 넣으세요. 예: “'+d.area+'에 있는 '+d.name+'”. 지도 정보도 같은 동네 이름으로 맞추세요.'
+      good:nameHasArea,
+      verdict:nameHasArea?'구분됩니다':'같은 이름의 교회가 많아 구분이 어렵습니다',
+      reason:nameHasArea?'교회 이름에 동네 이름이 들어 있습니다.':'교회 이름에 동네 이름이 없습니다.',
+      praise:'교회 이름에 동네 이름이 들어 있어 같은 이름의 교회와 구분됩니다.',
+      problem:'교회 이름만으로는 같은 이름의 교회와 구분이 어렵습니다.',
+      fix:'동네 이름을 함께 쓰세요. 홈페이지 제목과 첫 문장에 “'+d.area+'”를 넣으세요.'
     },
     {
       id:'ai',
       title:'AI에게 물어보기',
       query:aiQ,
-      linkText:'챗GPT에서 물어보기',
-      link:'https://chatgpt.com/',
-      problem:'AI 답변에 우리 교회가 안 나오면, AI에게 물어보는 분은 우리 교회를 모른 채 지나갑니다.',
-      praise:'AI 답변에 우리 교회가 나옵니다. AI에게 물어보는 분도 우리 교회를 만날 수 있습니다.',
-      fix:'홈페이지와 지도에 교회 이름, 동네, 예배 시간을 똑같이 적으세요. AI는 여러 곳에서 같은 정보가 확인될 때 교회를 답에 넣습니다.'
+      good:!!homeUrl,
+      verdict:homeUrl?'AI가 참고할 홈페이지가 있습니다':'홈페이지가 없어 AI가 우리 교회를 알기 어렵습니다',
+      reason:homeUrl?'홈페이지 주소가 있습니다.':'홈페이지 주소를 적지 않으셨습니다.',
+      praise:'홈페이지가 있어 AI가 교회 이름, 동네, 예배 시간을 참고할 수 있습니다.',
+      problem:'홈페이지가 없어 AI가 우리 교회를 알기 어렵습니다.',
+      fix:'홈페이지와 지도 정보를 만드세요. 교회 이름, 동네, 예배 시간을 똑같이 적으세요.'
     },
     {
       id:'home',
       title:'홈페이지 첫 화면',
       query:homeUrl ? homeUrl : '홈페이지 주소를 적지 않으셨습니다',
-      linkText:'홈페이지 바로 가기',
-      link:homeUrl || '',
-      problem:'첫 화면에 교회 이름, 지역, 예배 시간이 안 보이면, 처음 오는 분은 언제 가야 할지 모른 채 돌아섭니다.',
-      praise:'첫 화면에 교회 이름, 동네, 예배 시간이 보입니다. 처음 오는 분이 언제 가야 할지 바로 알 수 있습니다.',
-      fix:'첫 화면 맨 위에 교회 이름, 동네, 예배 시간을 적으세요. 아래로 스크롤하지 않아도 보여야 합니다.'
+      good:!!d.time,
+      verdict:d.time?'예배 시간을 첫 화면에 넣을 수 있습니다':'예배 시간이 없어 처음 오는 분은 언제 가야 할지 모릅니다',
+      reason:d.time?'예배 시간을 적어주셨습니다.':'예배 시간을 적지 않으셨습니다.',
+      praise:'예배 시간을 알려주셨습니다. 첫 화면 맨 위에 교회 이름, 동네, 예배 시간을 함께 넣으면 처음 오는 분이 언제 가야 할지 바로 알 수 있습니다.',
+      problem:'예배 시간이 없어 처음 오는 분은 언제 가야 할지 모릅니다.',
+      fix:'예배 시간을 정하고 첫 화면 맨 위에 적으세요. 교회 이름, 동네와 함께 보여야 합니다.'
     }
   ];
 }
 
 let currentItems=[];
-
-// 방문자가 직접 확인하고 누른 답입니다. null이면 아직 답하지 않은 상태입니다.
-const answers={map:null,area:null,ai:null,home:null};
 
 function renderReport(){
   const d=getInputs();
@@ -386,100 +371,46 @@ function renderReport(){
     q.textContent='“'+it.query+'”';
     card.appendChild(q);
 
-    // (b) 검색 결과 보기 링크 (검색어가 미리 채워진 실제 검색이 새 탭으로 열립니다)
-    if(it.link){
-      const a=document.createElement('a');
-      a.className='open-link';
-      a.href=it.link;
-      a.target='_blank';
-      a.rel='noopener';
-      a.textContent=it.linkText+' ↗';
-      card.appendChild(a);
-    }
+    // (b) 입력값만으로 직접 판단한 결과 — 화면을 떠나지 않습니다.
+    const rbox=document.createElement('div');
+    rbox.className='result-box';
+    const rcap=document.createElement('p');
+    rcap.className='cap';
+    rcap.textContent='진단 결과';
+    rbox.appendChild(rcap);
+    const rstatus=document.createElement('p');
+    rstatus.className='result-status';
+    rstatus.textContent=it.verdict;
+    rbox.appendChild(rstatus);
+    const rdetail=document.createElement('p');
+    rdetail.className='result-detail';
+    rdetail.textContent=it.reason;
+    rbox.appendChild(rdetail);
+    card.appendChild(rbox);
 
-    const res=searchResults[it.id]||{found:null,detail:''};
-
-    if(res.found!==null){
-      // 직접 검색해서 넣어 준 결과가 있을 때: 그 결과를 표시합니다.
-      const rbox=document.createElement('div');
-      rbox.className='result-box';
-      const rcap=document.createElement('p');
-      rcap.className='cap';
-      rcap.textContent='검색 결과';
-      rbox.appendChild(rcap);
-      const rstatus=document.createElement('p');
-      rstatus.className='result-status';
-      rstatus.textContent=res.found?'찾았어요':'안 찾았어요';
-      rbox.appendChild(rstatus);
-      const rdetail=document.createElement('p');
-      rdetail.className='result-detail';
-      rdetail.textContent=res.found?(res.detail||''):((res.detail?res.detail+' ':'')+it.problem);
-      if(rdetail.textContent) rbox.appendChild(rdetail);
-      card.appendChild(rbox);
-
+    if(it.good){
       const evalBox=document.createElement('div');
       evalBox.className='eval-box';
-      if(res.found){
-        const gb=document.createElement('b');
-        gb.textContent='잘된 점. ';
-        evalBox.appendChild(gb);
-        evalBox.appendChild(document.createTextNode(it.praise));
-      } else {
-        const fb=document.createElement('b');
-        fb.textContent='해결 방법. ';
-        evalBox.appendChild(fb);
-        evalBox.appendChild(document.createTextNode(it.fix));
-      }
+      const gb=document.createElement('b');
+      gb.textContent='잘된 점. ';
+      evalBox.appendChild(gb);
+      evalBox.appendChild(document.createTextNode(it.praise));
       card.appendChild(evalBox);
     } else {
-      // 검색 결과를 직접 확인한 뒤 답을 누르면, 그에 맞는 칭찬 또는 문제와 해결 방법이 표시됩니다.
-      const ask=document.createElement('div');
-      ask.className='ask';
-      const qEl=document.createElement('p');
-      qEl.className='q';
-      qEl.textContent='검색 결과를 확인하셨나요?';
-      ask.appendChild(qEl);
-      const btns=document.createElement('div');
-      btns.className='ans-btns';
-      const yesBtn=document.createElement('button');
-      yesBtn.type='button';
-      yesBtn.className='ans-btn'+(answers[it.id]===true?' selected':'');
-      yesBtn.textContent='네, 찾았어요';
-      yesBtn.addEventListener('click',()=>{ answers[it.id]=true; renderReport(); });
-      const noBtn=document.createElement('button');
-      noBtn.type='button';
-      noBtn.className='ans-btn'+(answers[it.id]===false?' selected':'');
-      noBtn.textContent='아니요, 안 찾았어요';
-      noBtn.addEventListener('click',()=>{ answers[it.id]=false; renderReport(); });
-      btns.appendChild(yesBtn);
-      btns.appendChild(noBtn);
-      ask.appendChild(btns);
-      card.appendChild(ask);
-
-      if(answers[it.id]===true){
-        const evalBox=document.createElement('div');
-        evalBox.className='eval-box';
-        const gb=document.createElement('b');
-        gb.textContent='잘된 점. ';
-        evalBox.appendChild(gb);
-        evalBox.appendChild(document.createTextNode(it.praise));
-        card.appendChild(evalBox);
-      } else if(answers[it.id]===false){
-        const warn=document.createElement('p');
-        warn.className='warn';
-        const wb=document.createElement('b');
-        wb.textContent='문제. ';
-        warn.appendChild(wb);
-        warn.appendChild(document.createTextNode(it.problem));
-        card.appendChild(warn);
-        const fix=document.createElement('div');
-        fix.className='fix';
-        const fb=document.createElement('b');
-        fb.textContent='해결 방법. ';
-        fix.appendChild(fb);
-        fix.appendChild(document.createTextNode(it.fix));
-        card.appendChild(fix);
-      }
+      const warn=document.createElement('p');
+      warn.className='warn';
+      const wb=document.createElement('b');
+      wb.textContent='문제. ';
+      warn.appendChild(wb);
+      warn.appendChild(document.createTextNode(it.problem));
+      card.appendChild(warn);
+      const fix=document.createElement('div');
+      fix.className='fix';
+      const fb=document.createElement('b');
+      fb.textContent='해결 방법. ';
+      fix.appendChild(fb);
+      fix.appendChild(document.createTextNode(it.fix));
+      card.appendChild(fix);
     }
 
     cardsEl.appendChild(card);
@@ -495,7 +426,6 @@ function goResult(){
     return;
   }
   formError.classList.remove('show');
-  Object.keys(answers).forEach(k=>{ answers[k]=null; });
   renderReport();
   showStep(2);
 }
@@ -527,15 +457,10 @@ document.getElementById('copyResult').addEventListener('click',function(){
   lines.push('');
   currentItems.forEach(it=>{
     lines.push('['+it.title+']');
-    const res=searchResults[it.id]||{found:null,detail:''};
-    const eff=res.found!==null?res.found:answers[it.id];
-    const status=eff===null?'검색 결과: 아직 답하지 않았어요':eff?'검색 결과: 찾았어요':'검색 결과: 안 찾았어요';
     lines.push('검색어: '+it.query);
-    lines.push(status+(res.detail?' — '+res.detail:''));
-    if(eff===null) lines.push('잘된 점 / 해결 방법: 답을 선택하면 여기에 표시됩니다.');
-    else if(eff) lines.push('잘된 점: '+it.praise);
+    lines.push('결과: '+it.verdict);
+    if(it.good) lines.push('잘된 점: '+it.praise);
     else { lines.push('문제: '+it.problem); lines.push('해결 방법: '+it.fix); }
-    if(it.link) lines.push('검색 결과 보기: '+it.link);
     lines.push('');
   });
   lines.push('이 빈칸을 채우는 방법이 책에 있습니다.');
