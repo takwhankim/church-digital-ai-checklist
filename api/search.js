@@ -233,9 +233,11 @@ module.exports = async (req, res) => {
     return res.status(200).json({ configured: false });
   }
   if (kind === 'ai') {
-    const url = 'https://serpapi.com/search.json?engine=google&q=' + encodeURIComponent(q) + '&num=5&hl=ko&gl=kr&location=South Korea&api_key=' + encodeURIComponent(key);
+    // 구글 AI 개요는 검색 결과에 바로 들어 있을 때도 있고, page_token으로 따로 가져와야 할 때도 있습니다.
+    // page_token은 1분 안에 써야 해서 바로 두 번째로 가져옵니다.
+    const base = 'https://serpapi.com/search.json?hl=ko&gl=kr&location=South Korea&no_cache=true&api_key=' + encodeURIComponent(key);
     try {
-      const r = await fetch(url);
+      const r = await fetch(base + '&engine=google&q=' + encodeURIComponent(q) + '&num=5');
       if (!r.ok) {
         return res.status(200).json({ configured: true, ok: false, status: r.status });
       }
@@ -243,7 +245,14 @@ module.exports = async (req, res) => {
       if (data.error) {
         return res.status(200).json({ configured: true, ok: false, error: 'search error' });
       }
-      const parsed = parseAiOverview(data);
+      let parsed = parseAiOverview(data);
+      if (!parsed && data.ai_overview && data.ai_overview.page_token) {
+        const r2 = await fetch(base + '&engine=google_ai_overview&page_token=' + encodeURIComponent(data.ai_overview.page_token));
+        if (r2.ok) {
+          const data2 = await r2.json();
+          if (!data2.error) parsed = parseAiOverview(data2);
+        }
+      }
       if (!parsed) {
         return res.status(200).json({ configured: true, ok: false, error: 'no ai overview' });
       }
