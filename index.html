@@ -235,7 +235,7 @@ h2{
 
 <div id="cards"></div>
 
-<div class="book-box">
+<div class="book-box" id="bookBox">
 <h3>더 많은 방법은 책에 있습니다.</h3>
 <p>여기에 나온 네 가지 해결 방법은 끝까지 알려드렸습니다. 교회가 검색과 AI 시대에 준비할 더 많은 방법은 책에 있습니다.</p>
 <p class="bib">『교회 디지털 AI: 기술은 교회를 어떻게 바꿨을까』 김택환 지음 · 샘솟는기쁨 · 352쪽</p>
@@ -782,6 +782,10 @@ function renderReport(){
   const d=getInputs();
   const items=buildItems(d);
   currentItems=items;
+
+  // 책 안내는 마지막 페이지(4 / 4)에서만 보여줍니다.
+  const bookBox=document.getElementById('bookBox');
+  if(bookBox) bookBox.style.display=(resultPage===items.length-1)?'':'none';
 
   summaryEl.textContent='';
   const b=document.createElement('b');
