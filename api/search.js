@@ -1,7 +1,8 @@
 // 검색 결과를 가져오는 Vercel 서버 함수입니다.
 // 네이버 지도에서 찾기: 네이버 검색 페이지를 직접 가져옵니다. 키가 필요 없고 비용이 들지 않습니다.
 // 구글에서 찾기: SerpAPI로 가져옵니다. 키는 환경 변수 SERPAPI_API_KEY에서만 읽습니다.
-// 키가 없으면 구글은 {configured:false}를 돌려줍니다. 키를 파일, 대화창, 로그에 적지 않습니다.
+// AI에게 물어보기: SerpAPI 구글 AI 개요를 가져옵니다. 동네 근처 교회 추천에 AI가 답한 내용을 돌려줍니다.
+// 키가 없으면 구글과 AI는 {configured:false}를 돌려줍니다. 키를 파일, 대화창, 로그에 적지 않습니다.
 
 function stripTags(s) {
   return String(s || '')
@@ -119,6 +120,42 @@ function parseNaverWeb(htmlText) {
   return Object.keys(seen).sort(function (a, b) { return a - b; }).map(function (k) { return seen[k]; });
 }
 
+// 구글 AI 개요에서 답한 내용과 추천한 교회 이름을 순서대로 뽑습니다.
+// AI 개요가 없으면 null을 돌려줍니다.
+function parseAiOverview(data) {
+  const ov = data && data.ai_overview;
+  if (!ov) return null;
+  const parts = [];
+  if (Array.isArray(ov.text_blocks)) {
+    ov.text_blocks.forEach(function (b) {
+      if (!b) return;
+      if (typeof b.snippet === 'string' && b.snippet.trim()) parts.push(b.snippet.trim());
+      if (typeof b.text === 'string' && b.text.trim()) parts.push(b.text.trim());
+      if (Array.isArray(b.list)) {
+        b.list.forEach(function (li) {
+          if (!li) return;
+          const t = [li.title, li.snippet, li.text].filter(function (x) { return typeof x === 'string' && x.trim(); }).join(' ').trim();
+          if (t) parts.push(t);
+        });
+      }
+    });
+  }
+  if (typeof ov.text === 'string' && ov.text.trim()) parts.push(ov.text.trim());
+  let text = parts.join('\n').trim();
+  if (!text) return null;
+  if (text.length > 1200) text = text.slice(0, 1200).trim();
+  const churches = [];
+  const re = /([가-힣]{2,20}교회)/g;
+  let m;
+  while ((m = re.exec(text)) !== null) {
+    const n = m[1];
+    if (n === '교회') continue;
+    if (churches.indexOf(n) === -1) churches.push(n);
+  }
+  if (!churches.length) return null;
+  return { text: text, churches: churches };
+}
+
 async function naverSearch(q, area) {
   const htmlText = await fetchNaverHtml(q);
   if (!htmlText) return { ok: false, error: 'fetch failed' };
@@ -173,7 +210,7 @@ async function naverSearch(q, area) {
 
 module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
-  const kind = req.query && req.query.kind === 'local' ? 'local' : 'web';
+  const kind = req.query && req.query.kind ? String(req.query.kind) : 'web';
   const q = String(req.query && req.query.q ? req.query.q : '').trim();
   const area = String(req.query && req.query.area ? req.query.area : '').trim();
   if (!q) {
@@ -194,6 +231,38 @@ module.exports = async (req, res) => {
   const key = process.env.SERPAPI_API_KEY;
   if (!key) {
     return res.status(200).json({ configured: false });
+  }
+  if (kind === 'ai') {
+    const url = 'https://serpapi.com/search.json?engine=google&q=' + encodeURIComponent(q) + '&num=5&hl=ko&gl=kr&location=South Korea&api_key=' + encodeURIComponent(key);
+    try {
+      const r = await fetch(url);
+      if (!r.ok) {
+        return res.status(200).json({ configured: true, ok: false, status: r.status });
+      }
+      const data = await r.json();
+      if (data.error) {
+        return res.status(200).json({ configured: true, ok: false, error: 'search error' });
+      }
+      const parsed = parseAiOverview(data);
+      if (!parsed) {
+        return res.status(200).json({ configured: true, ok: false, error: 'no ai overview' });
+      }
+      return res.status(200).json({
+        configured: true,
+        ok: true,
+        kind: 'ai',
+        engine: 'google',
+        query: q,
+        text: parsed.text,
+        churches: parsed.churches,
+        items: parsed.churches.map(function (n) { return { title: n, address: '', description: '' }; }),
+        sections: [{ heading: 'AI가 추천한 교회', numbered: true, items: parsed.churches.map(function (n) { return { title: n, address: '' }; }) }],
+        total: parsed.churches.length
+      });
+    } catch (e) {
+      console.error('ai fetch failed');
+      return res.status(200).json({ configured: true, ok: false, error: 'fetch failed' });
+    }
   }
   const url = 'https://serpapi.com/search.json?engine=google&q=' + encodeURIComponent(q) + '&num=5&hl=ko&gl=kr&location=South Korea&api_key=' + encodeURIComponent(key);
   try {

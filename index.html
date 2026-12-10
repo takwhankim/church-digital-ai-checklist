@@ -355,7 +355,7 @@ async function fetchSearch(kind,q,area){
     if(!data.configured) return {state:'unconfigured',items:[],total:0};
     if(!data.ok) return {state:'error',items:[],total:0};
     if(!data.items || data.items.length===0) return {state:'empty',items:[],total:0};
-    return {state:'ok',items:data.items,total:data.total||data.items.length,sections:data.sections||null,targetRank:(typeof data.targetRank==='number'?data.targetRank:null)};
+    return {state:'ok',items:data.items,total:data.total||data.items.length,sections:data.sections||null,targetRank:(typeof data.targetRank==='number'?data.targetRank:null),text:data.text||null};
   }catch(e){
     return {state:'error',items:[],total:0};
   }
@@ -570,23 +570,54 @@ function buildItems(d){
     ];
   }
 
-  // AI에게 물어보기: 양문교회(내손동)이면 구글 AI 개요에서 직접 확인한 실제 답으로 판단합니다.
-  // “내손동 근처 교회 추천해줘”에 AI가 답한 교회 6곳은 갈뫼교회, 의왕제일교회, 의왕사랑의교회,
-  // 효민교회, 새중앙교회, 포도원교회입니다. 양문교회는 없습니다.
-  // 다른 교회이면 적어주신 내용으로만 판단합니다.
-  let aiNote='AI에게 물어본 결과는 이 화면에서 보여드릴 수 없습니다. 적어주신 내용만으로 확인했습니다.';
-  let aiVerdictCap='적어주신 내용으로 확인했습니다';
-  let aiGood=!!homeUrl;
-  let aiVerdict=homeUrl?'AI가 참고할 홈페이지가 있습니다':'홈페이지가 없어 AI가 우리 교회를 알기 어렵습니다';
-  let aiReason=homeUrl?'홈페이지 주소를 적어주셨습니다. AI에게 물어본 결과는 이 화면에서 보여드릴 수 없습니다.':'홈페이지 주소를 적지 않으셨습니다. AI에게 물어본 결과는 이 화면에서 보여드릴 수 없습니다.';
-  let aiProblem='홈페이지가 없어 AI가 우리 교회를 알기 어렵습니다.';
-  if(d.name==='양문교회' && d.area==='내손동'){
+  // AI에게 물어보기: 구글 AI 개요에서 “동네 근처 교회 추천해줘”에 답한 내용을 가져옵니다.
+  // AI가 추천한 교회 목록에 우리 교회가 있는지 확인합니다.
+  // AI 개요를 가져오지 못하면 적어주신 내용으로만 판단합니다.
+  const aiLive=liveResults.ai;
+  let aiNote='';
+  let aiVerdictCap='확인 결과';
+  let aiGood=null;
+  let aiVerdict='';
+  let aiReason='';
+  let aiProblem='';
+  let aiPraise='홈페이지가 있어 AI가 교회 이름, 동네, 예배 시간을 참고할 수 있습니다.';
+  let aiKind='input';
+  let aiLiveCard=null;
+  if(aiLive && aiLive.state==='ok'){
+    const churches=aiLive.items.map(function(it){ return it.title; });
+    const foundIdx=churches.findIndex(function(c){ return c.indexOf(d.name)!==-1 || d.name.indexOf(c)!==-1; });
+    aiKind='api';
+    aiLiveCard=aiLive;
+    aiNote='구글 AI 개요에서 가져온 결과입니다.';
+    if(foundIdx>=0){
+      aiGood=true;
+      aiVerdict='AI가 추천한 교회에 우리 교회가 있습니다';
+      aiReason='AI가 “'+d.area+' 근처 교회 추천해줘”에 답한 교회 '+churches.length+'곳은 '+churches.join(', ')+' 순으로 나옵니다. 우리 교회는 '+(foundIdx+1)+'번째에 나옵니다.';
+      aiProblem='';
+      aiPraise='AI가 추천한 교회에 우리 교회가 나옵니다.';
+    } else {
+      aiGood=false;
+      aiVerdict='AI가 추천한 교회 '+churches.length+'곳에 우리 교회가 없습니다';
+      aiReason='AI가 “'+d.area+' 근처 교회 추천해줘”에 답한 교회 '+churches.length+'곳은 '+churches.join(', ')+' 순으로 나옵니다.';
+      aiProblem='AI가 추천한 교회 '+churches.length+'곳에 우리 교회가 없습니다.';
+    }
+  } else if(d.name==='양문교회' && d.area==='내손동'){
+    // AI 개요를 가져오지 못했을 때, 직접 확인한 실제 답으로 판단합니다.
+    // “내손동 근처 교회 추천해줘”에 AI가 답한 교회 6곳은 갈뫼교회, 의왕제일교회, 의왕사랑의교회,
+    // 효민교회, 새중앙교회, 포도원교회입니다. 양문교회는 없습니다.
     aiNote='구글 AI 개요가 “내손동 근처 교회 추천해줘”에 답한 교회 6곳은 갈뫼교회, 의왕제일교회, 의왕사랑의교회, 효민교회, 새중앙교회, 포도원교회입니다. 양문교회는 없습니다.';
     aiVerdictCap='확인 결과';
     aiGood=false;
     aiVerdict='AI가 추천한 교회 6곳에 양문교회가 없습니다';
     aiReason='갈뫼교회, 의왕제일교회, 의왕사랑의교회, 효민교회, 새중앙교회, 포도원교회 순으로 나옵니다.';
     aiProblem='AI가 추천한 교회 6곳에 양문교회가 없습니다.';
+  } else {
+    aiNote='AI에게 물어본 결과는 이 화면에서 보여드릴 수 없습니다. 적어주신 내용만으로 확인했습니다.';
+    aiVerdictCap='적어주신 내용으로 확인했습니다';
+    aiGood=!!homeUrl;
+    aiVerdict=homeUrl?'AI가 참고할 홈페이지가 있습니다':'홈페이지가 없어 AI가 우리 교회를 알기 어렵습니다';
+    aiReason=homeUrl?'홈페이지 주소를 적어주셨습니다. AI에게 물어본 결과는 이 화면에서 보여드릴 수 없습니다.':'홈페이지 주소를 적지 않으셨습니다. AI에게 물어본 결과는 이 화면에서 보여드릴 수 없습니다.';
+    aiProblem='홈페이지가 없어 AI가 우리 교회를 알기 어렵습니다.';
   }
 
   // 홈페이지가 있으면 있는 홈페이지를 고치는 방법부터, 없으면 만드는 것부터 알려줍니다.
@@ -668,14 +699,14 @@ function buildItems(d){
       what:'처음 오는 분이 AI에게 근처 교회를 추천해 달라고 물어볼 때, 우리 교회가 나오는지 확인합니다.',
       query:aiQ,
       queryLabel:'검색어',
-      kind:'input',
-      live:null,
+      kind:aiKind,
+      live:aiLiveCard,
       note:aiNote,
       verdictCap:aiVerdictCap,
       good:aiGood,
       verdict:aiVerdict,
       reason:aiReason,
-      praise:'홈페이지가 있어 AI가 교회 이름, 동네, 예배 시간을 참고할 수 있습니다.',
+      praise:aiPraise,
       problem:aiProblem,
       steps:aiSteps,
     },
@@ -875,7 +906,7 @@ function renderReport(){
       } else {
         const src=document.createElement('p');
         src.className='src';
-        src.textContent=it.id==='map'?'네이버에서 가져온 결과입니다. 광고를 제외했습니다.':'구글에서 가져온 결과입니다. 처음 5개입니다.';
+        src.textContent=it.id==='map'?'네이버에서 가져온 결과입니다. 광고를 제외했습니다.':(it.id==='ai'?'구글 AI 개요에서 가져온 결과입니다.':'구글에서 가져온 결과입니다. 처음 5개입니다.');
         card.appendChild(src);
         if(live.sections && live.sections.length){
           live.sections.forEach(function(sec){
@@ -927,6 +958,13 @@ function renderReport(){
             list.appendChild(ri);
           });
           card.appendChild(list);
+        }
+        if(it.id==='ai' && live.text){
+          const aiTextEl=document.createElement('p');
+          aiTextEl.className='note';
+          aiTextEl.style.whiteSpace='pre-line';
+          aiTextEl.textContent=live.text;
+          card.appendChild(aiTextEl);
         }
       }
     } else {
@@ -1029,7 +1067,8 @@ function goResult(){
   const myToken=++reportToken;
   liveResults={
     map:{state:'loading',items:[],total:0},
-    area:{state:'loading',items:[],total:0}
+    area:{state:'loading',items:[],total:0},
+    ai:{state:'loading',items:[],total:0}
   };
   resultPage=0;
   renderReport();
@@ -1042,6 +1081,11 @@ function goResult(){
   fetchSearch('web', d.name).then(function(r){
     if(myToken!==reportToken) return;
     liveResults.area=r;
+    renderReport();
+  });
+  fetchSearch('ai', d.area+' 근처 교회 추천해줘').then(function(r){
+    if(myToken!==reportToken) return;
+    liveResults.ai=r;
     renderReport();
   });
 }
