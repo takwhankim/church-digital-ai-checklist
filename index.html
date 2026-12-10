@@ -610,19 +610,35 @@ function buildItems(d){
       }
     } else {
       const churches=aiLive.items.map(function(it){ return it.title; });
+      const inText=(aiLive.text||'').indexOf(d.name)!==-1;
       const foundIdx=churches.findIndex(function(c){ return c.indexOf(d.name)!==-1 || d.name.indexOf(c)!==-1; });
+      const found=inText || foundIdx>=0;
+      let listText='';
+      if(churches.length){
+        listText='AI가 “'+d.area+' 근처 교회 추천해줘”에 답한 교회 '+churches.length+'곳은 '+churches.join(', ')+' 순으로 나옵니다.';
+      }
       aiNote='구글 AI 개요에서 가져온 결과입니다.';
-      if(foundIdx>=0){
+      if(found){
         aiGood=true;
-        aiVerdict='AI가 추천한 교회에 우리 교회가 있습니다';
-        aiReason='AI가 “'+d.area+' 근처 교회 추천해줘”에 답한 교회 '+churches.length+'곳은 '+churches.join(', ')+' 순으로 나옵니다. 우리 교회는 '+(foundIdx+1)+'번째에 나옵니다.';
+        aiVerdict='AI가 답한 내용에 우리 교회가 있습니다';
+        if(foundIdx>=0 && listText){
+          aiReason=listText+' 우리 교회는 '+(foundIdx+1)+'번째에 나옵니다.';
+        } else if(listText){
+          aiReason=listText+' 우리 교회가 나옵니다.';
+        } else {
+          aiReason='AI가 “'+d.area+' 근처 교회 추천해줘”에 답한 내용에 우리 교회가 나옵니다.';
+        }
         aiProblem='';
-        aiPraise='AI가 추천한 교회에 우리 교회가 나옵니다.';
+        aiPraise='AI가 답한 내용에 우리 교회가 나옵니다.';
       } else {
         aiGood=false;
-        aiVerdict='AI가 추천한 교회 '+churches.length+'곳에 우리 교회가 없습니다';
-        aiReason='AI가 “'+d.area+' 근처 교회 추천해줘”에 답한 교회 '+churches.length+'곳은 '+churches.join(', ')+' 순으로 나옵니다.';
-        aiProblem='AI가 추천한 교회 '+churches.length+'곳에 우리 교회가 없습니다.';
+        aiVerdict='AI가 답한 내용에 우리 교회가 없습니다';
+        if(listText){
+          aiReason=listText+' 우리 교회가 없습니다.';
+        } else {
+          aiReason='AI가 “'+d.area+' 근처 교회 추천해줘”에 답한 내용에 우리 교회가 없습니다.';
+        }
+        aiProblem='AI가 답한 내용에 우리 교회가 없습니다.';
       }
     }
   } else if(d.name==='양문교회' && d.area==='내손동'){
