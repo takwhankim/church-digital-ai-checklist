@@ -353,7 +353,7 @@ async function fetchSearch(kind,q,area){
 }
 
 function orderSentence(items){
-  const tops=items.slice(0,5);
+  const tops=items.slice(0,6);
   return tops.map(function(it,i){ return (i+1)+'번째 “'+it.title+'”'; }).join(', ')+' 순으로 나왔습니다.';
 }
 
