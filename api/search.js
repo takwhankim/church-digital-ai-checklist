@@ -121,11 +121,13 @@ function parseNaverWeb(htmlText) {
 }
 
 // 구글 AI 개요에서 답한 내용과 추천한 교회 이름을 순서대로 뽑습니다.
+// 추천 목록은 AI 개요의 목록 항목 제목에서 먼저 찾고, 없으면 본문에서 교회 이름을 찾습니다.
 // AI 개요가 없으면 null을 돌려줍니다.
 function parseAiOverview(data) {
   const ov = data && data.ai_overview;
   if (!ov) return null;
   const parts = [];
+  const listChurches = [];
   if (Array.isArray(ov.text_blocks)) {
     ov.text_blocks.forEach(function (b) {
       if (!b) return;
@@ -136,6 +138,10 @@ function parseAiOverview(data) {
           if (!li) return;
           const t = [li.title, li.snippet, li.text].filter(function (x) { return typeof x === 'string' && x.trim(); }).join(' ').trim();
           if (t) parts.push(t);
+          if (typeof li.title === 'string') {
+            const m = li.title.match(/([가-힣]{2,20}교회)/);
+            if (m && m[1] !== '교회' && listChurches.indexOf(m[1]) === -1) listChurches.push(m[1]);
+          }
         });
       }
     });
@@ -144,13 +150,16 @@ function parseAiOverview(data) {
   let text = parts.join('\n').trim();
   if (!text) return null;
   if (text.length > 1200) text = text.slice(0, 1200).trim();
-  const churches = [];
-  const re = /([가-힣]{2,20}교회)/g;
-  let m;
-  while ((m = re.exec(text)) !== null) {
-    const n = m[1];
-    if (n === '교회') continue;
-    if (churches.indexOf(n) === -1) churches.push(n);
+  let churches = listChurches;
+  if (!churches.length) {
+    churches = [];
+    const re = /([가-힣]{2,20}교회)/g;
+    let m;
+    while ((m = re.exec(text)) !== null) {
+      const n = m[1];
+      if (n === '교회') continue;
+      if (churches.indexOf(n) === -1) churches.push(n);
+    }
   }
   if (!churches.length) return null;
   return { text: text, churches: churches };
