@@ -399,6 +399,7 @@ function buildItems(d){
   let mapExampleResults=null;
   let mapExampleSrc='';
   let mapExampleNote='';
+  let mapFinding=null;
   if(!mapLive || mapLive.state==='unconfigured' || mapLive.state==='error'){
     if(d.name==='양문교회'){
       mapExampleSrc='네이버에서 가져온 실제 결과입니다. 처음 6개입니다.';
@@ -411,6 +412,7 @@ function buildItems(d){
         {title:'성지교회', address:'경기 고양시 덕양구 행신동 · 경기 고양시 덕양구 화신로 45 부영상가 지하1층 · 0507-1377-4620'}
       ];
       mapExampleNote='동네 이름을 붙이면 달라집니다. “내손동 양문교회”로 검색하면 지도에서 1번째가 의왕 양문교회(포일동)입니다.';
+      mapFinding={verdict:'내손동 양문교회(의왕시 포일동)는 3번째에 나옵니다.', reason:'앞에 동작구 양문교회와 안산 양문교회가 있습니다.'};
     } else {
       mapExample={
         title:'예시: 양문교회의 실제 검색 결과입니다.',
@@ -460,18 +462,55 @@ function buildItems(d){
   }
 
   // 가져올 수 없을 때는 실제 결과를 보여주는 대신, 확인된 사실(예시)과 해결 방법을 보여줍니다.
+  // 교회 이름이 양문교회이고 동네가 내손동이면 구글에서 직접 확인한 실제 결과를 그대로 보여주고,
+  // 다른 경우이면 양문교회 예시를 보여줍니다. 짐작으로 판단하지 않습니다.
   let areaExample=null;
+  let areaExampleResults=null;
+  let areaExampleSrc='';
+  let areaExampleNote='';
+  let areaFinding=null;
   if(!areaLive || areaLive.state==='unconfigured' || areaLive.state==='error'){
-    areaExample={
-      title:'예시: 양문교회의 실제 검색 결과입니다.',
-      text:'구글에서 “내손동 양문교회”처럼 동네 이름과 교회 이름을 함께 검색하면 1번째가 의왕 양문교회입니다. 동네 이름을 붙이면 양문교회를 찾을 수 있습니다.'
-    };
+    if(d.name==='양문교회' && d.area==='내손동'){
+      areaExampleSrc='구글에서 가져온 실제 결과입니다. 처음 5개입니다.';
+      areaExampleResults=[
+        {title:'의왕시 내손동 대흥교회', address:'YouTube'},
+        {title:'갈뫼교회', address:'www.galmoi.com'},
+        {title:'복음만이 당신에게 허락된 유일한 기쁨입니다', address:'hbtcchannel.com'},
+        {title:'의왕사랑의교회 / 교회소개 / 찾아오는 길', address:'www.sarang-church.or.kr'},
+        {title:'알곡교회 - 경기 의왕시 교회', address:'ch114.kr'}
+      ];
+      areaExampleNote='지도에는 효민교회, 갈뫼교회, 대흥교회가 나옵니다. “내손동 양문교회”처럼 교회 이름을 함께 검색하면 1번째가 의왕 양문교회입니다.';
+      areaFinding={verdict:'“내손동 교회”로 검색하면 양문교회가 처음 5개에 나오지 않습니다.', reason:'1번째는 대흥교회, 2번째는 갈뫼교회입니다. 지도에도 양문교회가 없습니다.'};
+    } else {
+      areaExample={
+        title:'예시: 양문교회의 실제 검색 결과입니다.',
+        text:'구글에서 “내손동 양문교회”처럼 동네 이름과 교회 이름을 함께 검색하면 1번째가 의왕 양문교회입니다. 동네 이름을 붙이면 양문교회를 찾을 수 있습니다.'
+      };
+    }
     areaSteps=[
       '홈페이지 제목 첫머리에 “'+d.area+'”를 넣으세요.',
       '홈페이지 첫 문장에도 “'+d.area+'”를 넣으세요.',
       '지도 정보의 이름도 홈페이지 제목과 똑같이 맞추세요.',
       '“'+d.area+' 교회”로 검색해 우리 교회가 나오는지 확인하세요.'
     ];
+  }
+
+  // 홈페이지 첫 화면: 양문교회이면 실제 홈페이지 첫 화면을 확인한 결과로 판단합니다.
+  // 양문교회 홈페이지(yangmoon.org) 첫 화면에는 교회 이름과 주일 설교 동영상은 보이지만,
+  // 예배 시간과 동네 이름은 보이지 않습니다. 다른 교회이면 적어주신 내용으로만 판단합니다.
+  let homeNote='홈페이지 첫 화면은 이 화면에서 확인할 수 없습니다. 적어주신 내용만으로 확인했습니다.';
+  let homeVerdictCap='적어주신 내용으로 확인했습니다';
+  let homeGood=!!d.time;
+  let homeVerdict=d.time?'예배 시간을 첫 화면에 넣을 수 있습니다':'예배 시간이 없어 처음 오는 분은 언제 가야 할지 모릅니다';
+  let homeReason=d.time?'예배 시간을 적어주셨습니다. 홈페이지 첫 화면은 이 화면에서 확인할 수 없습니다.':'예배 시간을 적지 않으셨습니다. 홈페이지 첫 화면은 이 화면에서 확인할 수 없습니다.';
+  let homeProblem='예배 시간이 없어 처음 오는 분은 언제 가야 할지 모릅니다.';
+  if(d.name==='양문교회'){
+    homeNote='양문교회 홈페이지(yangmoon.org) 첫 화면입니다. 교회 이름은 보이지만, 예배 시간과 동네 이름은 보이지 않습니다. 설교 동영상이 나옵니다.';
+    homeVerdictCap='확인 결과';
+    homeGood=false;
+    homeVerdict='첫 화면에 예배 시간이 없어 처음 오는 분은 언제 가야 할지 모릅니다';
+    homeReason='홈페이지 첫 화면에 예배 시간과 동네 이름이 없습니다. 교회 이름과 주일 설교 동영상만 나옵니다.';
+    homeProblem='첫 화면에 예배 시간이 없어 처음 오는 분은 언제 가야 할지 모릅니다.';
   }
 
   return [
@@ -492,7 +531,8 @@ function buildItems(d){
       example:mapExample,
       exampleResults:mapExampleResults,
       exampleSrc:mapExampleSrc,
-      exampleNote:mapExampleNote
+      exampleNote:mapExampleNote,
+      finding:mapFinding
     },
     {
       id:'area',
@@ -508,7 +548,11 @@ function buildItems(d){
       praise:areaPraise,
       problem:areaProblem,
       steps:areaSteps,
-      example:areaExample
+      example:areaExample,
+      exampleResults:areaExampleResults,
+      exampleSrc:areaExampleSrc,
+      exampleNote:areaExampleNote,
+      finding:areaFinding
     },
     {
       id:'ai',
@@ -540,13 +584,13 @@ function buildItems(d){
       queryLabel:'홈페이지 주소',
       kind:'input',
       live:null,
-      note:'홈페이지 첫 화면은 이 화면에서 확인할 수 없습니다. 적어주신 내용만으로 확인했습니다.',
-      verdictCap:'적어주신 내용으로 확인했습니다',
-      good:!!d.time,
-      verdict:d.time?'예배 시간을 첫 화면에 넣을 수 있습니다':'예배 시간이 없어 처음 오는 분은 언제 가야 할지 모릅니다',
-      reason:d.time?'예배 시간을 적어주셨습니다. 홈페이지 첫 화면은 이 화면에서 확인할 수 없습니다.':'예배 시간을 적지 않으셨습니다. 홈페이지 첫 화면은 이 화면에서 확인할 수 없습니다.',
+      note:homeNote,
+      verdictCap:homeVerdictCap,
+      good:homeGood,
+      verdict:homeVerdict,
+      reason:homeReason,
       praise:'예배 시간을 알려주셨습니다. 첫 화면 맨 위에 교회 이름, 동네, 예배 시간을 함께 넣으면 처음 오는 분이 언제 가야 할지 바로 알 수 있습니다.',
-      problem:'예배 시간이 없어 처음 오는 분은 언제 가야 할지 모릅니다.',
+      problem:homeProblem,
       steps:[
         '예배 시간을 정하세요.',
         '첫 화면 맨 위에 교회 이름 “'+d.name+'”, 동네 “'+d.area+'”, 예배 시간을 함께 적으세요.',
@@ -601,21 +645,26 @@ function renderReport(){
 
     // 1) 실제 검색 결과
     if(it.kind==='api'){
-      const secCap=document.createElement('p');
-      secCap.className='cap';
-      secCap.textContent='실제 검색 결과';
-      card.appendChild(secCap);
       const live=it.live;
+      const hasRealExample=!!(it.exampleResults && (!live || live.state==='unconfigured' || live.state==='error'));
+      if(!hasRealExample){
+        const secCap=document.createElement('p');
+        secCap.className='cap';
+        secCap.textContent='실제 검색 결과';
+        card.appendChild(secCap);
+      }
       if(!live || live.state==='loading'){
         const note=document.createElement('p');
         note.className='note';
         note.textContent='검색 결과를 가져오고 있습니다.';
         card.appendChild(note);
       } else if(live.state==='unconfigured' || live.state==='error'){
-        const note=document.createElement('p');
-        note.className='note';
-        note.textContent='지금은 실제 검색 결과를 가져올 수 없습니다.';
-        card.appendChild(note);
+        if(!it.exampleResults){
+          const note=document.createElement('p');
+          note.className='note';
+          note.textContent='지금은 실제 검색 결과를 가져올 수 없습니다.';
+          card.appendChild(note);
+        }
         if(it.exampleResults){
           const src=document.createElement('p');
           src.className='src';
@@ -639,6 +688,23 @@ function renderReport(){
             list.appendChild(ri);
           });
           card.appendChild(list);
+          if(it.finding){
+            const fbox=document.createElement('div');
+            fbox.className='result-box';
+            const fcap=document.createElement('p');
+            fcap.className='cap';
+            fcap.textContent='확인 결과';
+            fbox.appendChild(fcap);
+            const fstatus=document.createElement('p');
+            fstatus.className='result-status';
+            fstatus.textContent=it.finding.verdict;
+            fbox.appendChild(fstatus);
+            const fdetail=document.createElement('p');
+            fdetail.className='result-detail';
+            fdetail.textContent=it.finding.reason;
+            fbox.appendChild(fdetail);
+            card.appendChild(fbox);
+          }
           if(it.exampleNote){
             const en=document.createElement('p');
             en.className='note';
@@ -832,12 +898,15 @@ document.getElementById('copyResult').addEventListener('click',function(){
       const live=it.live;
       if(!live || live.state==='loading') lines.push('실제 검색 결과: 검색 결과를 가져오고 있습니다.');
       else if(live.state==='unconfigured' || live.state==='error'){
-        lines.push('실제 검색 결과: 지금은 실제 검색 결과를 가져올 수 없습니다.');
         if(it.exampleResults){
           lines.push(it.exampleSrc);
           it.exampleResults.forEach((r,i)=>lines.push((i+1)+'. '+r.title+(r.address?' / '+r.address:'')));
+          if(it.finding) lines.push('확인 결과: '+it.finding.verdict+' '+it.finding.reason);
           if(it.exampleNote) lines.push(it.exampleNote);
-        } else if(it.example){ lines.push(it.example.title); lines.push(it.example.text); }
+        } else {
+          lines.push('실제 검색 결과: 지금은 실제 검색 결과를 가져올 수 없습니다.');
+          if(it.example){ lines.push(it.example.title); lines.push(it.example.text); }
+        }
         if(it.steps && it.steps.length){
           lines.push('이렇게 하세요:');
           it.steps.forEach((s,i)=>lines.push((i+1)+'. '+s));
