@@ -390,12 +390,12 @@ function renderReport(){
 
     const cap=document.createElement('p');
     cap.className='cap';
-    cap.textContent='처음 오는 분은 이렇게 검색합니다';
+    cap.textContent=it.id==='home'?'홈페이지 주소':'검색어';
     card.appendChild(cap);
 
     const q=document.createElement('p');
     q.className='query';
-    q.textContent='“'+it.query+'”';
+    q.textContent=it.id==='home'?it.query:'“'+it.query+'”';
     card.appendChild(q);
 
     // (b) 적어주신 내용만으로 직접 판단한 결과 — 화면을 떠나지 않습니다.
@@ -490,7 +490,7 @@ document.getElementById('copyResult').addEventListener('click',function(){
   lines.push('');
   currentItems.forEach(it=>{
     lines.push('['+it.title+']');
-    lines.push('검색어: '+it.query);
+    lines.push((it.id==='home'?'홈페이지 주소: ':'검색어: ')+it.query);
     lines.push('결과: '+it.verdict);
     if(it.good) lines.push('잘된 점: '+it.praise);
     else {
