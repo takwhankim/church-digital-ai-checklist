@@ -196,17 +196,17 @@ h2{
 </div>
 <div class="field">
 <label for="inHome">홈페이지 주소 <span class="opt">(선택)</span></label>
-<input id="inHome" type="text" placeholder="없으면 비워두세요" autocomplete="off" inputmode="url">
-<p class="hint">우리 교회 홈페이지 주소입니다. 없으면 비워두세요.</p>
+<input id="inHome" type="text" placeholder="예: www.yangmoon.org" autocomplete="off">
+<p class="hint">홈페이지 주소를 적어주시면, 검색 결과에 우리 교회 홈페이지가 나오는지 확인해 드립니다.</p>
 </div>
 <div class="field">
 <label for="inTime">예배 시간 <span class="opt">(선택)</span></label>
-<input id="inTime" type="text" placeholder="없으면 비워두세요" autocomplete="off">
-<p class="hint">주일 예배 시간입니다. 없으면 비워두세요.</p>
+<input id="inTime" type="text" placeholder="예: 주일 오전 11시" autocomplete="off">
+<p class="hint">예배 시간을 적어주시면, 홈페이지 첫 화면에 예배 시간이 보이는지 확인해 드립니다.</p>
 </div>
 
 <p class="form-error" id="formError" role="alert">교회 이름과 동네를 적어주세요.</p>
-<p class="privacy">교회 이름과 동네는 네이버에서 검색하는 데만 쓰고, 따로 저장하지 않습니다.</p>
+<p class="privacy">교회 이름과 동네는 검색하는 데만 쓰고, 따로 저장하지 않습니다.</p>
 
 <div style="margin:8px 0 24px"><button class="btn btn-next" type="button" id="goResultTop" style="width:100%;padding:15px 22px;font-size:16px">결과 보기 →</button></div>
 <div class="nav">
@@ -296,6 +296,11 @@ async function fetchSearch(kind,q){
   }
 }
 
+function orderSentence(items){
+  const tops=items.slice(0,5);
+  return tops.map(function(it,i){ return (i+1)+'번째 “'+it.title+'”'; }).join(', ')+' 순으로 나왔습니다.';
+}
+
 function buildItems(d){
   const mapQ=d.name;
   const areaQ=d.area+' 교회';
@@ -308,17 +313,17 @@ function buildItems(d){
   // 결과가 아직 없으면(가져오는 중이거나 가져오지 못했으면) 판단하지 않습니다.
   let mapGood=null, mapVerdict='', mapReason='', mapPraise='', mapProblem='', mapSteps=[];
   if(mapLive && mapLive.state==='ok'){
-    const inArea=mapLive.items.filter(function(it){ return it.address && it.address.indexOf(d.area)!==-1; });
-    if(inArea.length>0){
+    const inAreaIdx=mapLive.items.findIndex(function(it){ return ((it.address||'')+(it.title||'')+(it.description||'')).indexOf(d.area)!==-1; });
+    if(inAreaIdx>=0){
       mapGood=true;
       mapVerdict='찾을 수 있습니다';
-      mapReason='네이버 지도에서 “'+d.name+'”을 검색했더니 모두 '+mapLive.total+'개가 나왔습니다. 처음 '+mapLive.items.length+'개 중 주소에 “'+d.area+'”가 들어간 곳이 있습니다.';
+      mapReason='네이버에서 “'+d.name+'”을 검색했더니 모두 '+mapLive.total+'개가 나왔습니다. '+orderSentence(mapLive.items)+' 그중 '+(inAreaIdx+1)+'번째에 “'+d.area+'”가 들어간 우리 교회가 있습니다.';
       mapPraise='네이버 지도에서 우리 교회를 찾을 수 있습니다. 주소에 동네 이름이 들어 있어 같은 이름의 교회와 구분됩니다.';
     } else {
       mapGood=false;
       mapVerdict='찾기 어렵습니다';
-      mapReason='네이버 지도에서 “'+d.name+'”을 검색했더니 모두 '+mapLive.total+'개가 나왔습니다. 처음 '+mapLive.items.length+'개 중 주소에 “'+d.area+'”가 들어간 곳이 없습니다.';
-      mapProblem='같은 이름의 교회가 여러 개 나오고, 그중 주소에 동네 이름이 들어간 곳이 없습니다. 처음 오는 분이 우리 교회를 찾기 어렵습니다.';
+      mapReason='네이버에서 “'+d.name+'”을 검색했더니 모두 '+mapLive.total+'개가 나왔습니다. '+orderSentence(mapLive.items)+' 그중 “'+d.area+'”가 들어간 곳은 없습니다.';
+      mapProblem='같은 이름의 교회가 여러 개 나오고, 그중 “'+d.area+'”가 들어간 곳이 없습니다. 처음 오는 분이 우리 교회를 찾기 어렵습니다.';
       mapSteps=[
         '네이버 지도에서 우리 교회 정보를 등록하거나, 틀린 정보는 수정 신청을 하세요.',
         '주소와 전화번호를 홈페이지와 똑같이 적으세요.',
@@ -329,7 +334,7 @@ function buildItems(d){
   } else if(mapLive && mapLive.state==='empty'){
     mapGood=false;
     mapVerdict='찾기 어렵습니다';
-    mapReason='네이버 지도에서 “'+d.name+'”을 검색했더니 결과가 없습니다.';
+    mapReason='네이버에서 “'+d.name+'”을 검색했더니 결과가 없습니다.';
     mapProblem='네이버 지도에 우리 교회 정보가 없습니다. 처음 오는 분이 지도에서 우리 교회를 찾을 수 없습니다.';
     mapSteps=[
       '네이버 지도에 우리 교회를 새로 등록하세요.',
@@ -342,17 +347,17 @@ function buildItems(d){
   // 동네에서 찾기: 네이버 웹문서 검색 결과로만 판단합니다.
   let areaGood=null, areaVerdict='', areaReason='', areaPraise='', areaProblem='', areaSteps=[];
   if(areaLive && areaLive.state==='ok'){
-    const nameIn=areaLive.items.filter(function(it){ return (it.title && it.title.indexOf(d.name)!==-1) || (it.description && it.description.indexOf(d.name)!==-1); });
-    if(nameIn.length>0){
+    const nameIdx=areaLive.items.findIndex(function(it){ return ((it.title||'')+(it.description||'')).indexOf(d.name)!==-1; });
+    if(nameIdx>=0){
       areaGood=true;
       areaVerdict='찾을 수 있습니다';
-      areaReason='네이버에서 “'+d.area+' 교회”를 검색했더니 모두 '+areaLive.total+'개가 나왔습니다. 처음 '+areaLive.items.length+'개 중 우리 교회 이름이 들어간 결과가 있습니다.';
-      areaPraise='네이버에서 동네 이름으로 검색했을 때 우리 교회가 나옵니다.';
+      areaReason='구글에서 “'+d.area+' 교회”를 검색했더니 모두 '+areaLive.total+'개가 나왔습니다. '+orderSentence(areaLive.items)+' 그중 '+(nameIdx+1)+'번째에 우리 교회 이름이 들어간 결과가 있습니다.';
+      areaPraise='구글에서 동네 이름으로 검색했을 때 우리 교회가 나옵니다.';
     } else {
       areaGood=false;
       areaVerdict='찾기 어렵습니다';
-      areaReason='네이버에서 “'+d.area+' 교회”를 검색했더니 모두 '+areaLive.total+'개가 나왔습니다. 처음 '+areaLive.items.length+'개 중 우리 교회 이름이 들어간 결과가 없습니다.';
-      areaProblem='네이버에서 동네 이름으로 검색했을 때 우리 교회가 나오지 않습니다. 처음 오는 분이 동네 이름으로 검색하면 우리 교회를 찾기 어렵습니다.';
+      areaReason='구글에서 “'+d.area+' 교회”를 검색했더니 모두 '+areaLive.total+'개가 나왔습니다. '+orderSentence(areaLive.items)+' 그중 우리 교회 이름이 들어간 결과가 없습니다.';
+      areaProblem='구글에서 동네 이름으로 검색했을 때 우리 교회가 나오지 않습니다. 처음 오는 분이 동네 이름으로 검색하면 우리 교회를 찾기 어렵습니다.';
       areaSteps=[
         '홈페이지 제목 첫머리에 “'+d.area+'”를 넣으세요.',
         '홈페이지 첫 문장에도 “'+d.area+'”를 넣으세요.',
@@ -363,7 +368,7 @@ function buildItems(d){
   } else if(areaLive && areaLive.state==='empty'){
     areaGood=false;
     areaVerdict='찾기 어렵습니다';
-    areaReason='네이버에서 “'+d.area+' 교회”를 검색했더니 결과가 없습니다.';
+    areaReason='구글에서 “'+d.area+' 교회”를 검색했더니 결과가 없습니다.';
     areaProblem='네이버에서 동네 이름으로 검색했을 때 결과가 없습니다. 처음 오는 분이 동네 이름으로 검색하면 우리 교회를 찾기 어렵습니다.';
     areaSteps=[
       '홈페이지 제목 첫머리에 “'+d.area+'”를 넣으세요.',
@@ -507,7 +512,7 @@ function renderReport(){
       } else {
         const src=document.createElement('p');
         src.className='src';
-        src.textContent='네이버에서 가져온 결과입니다. 처음 5개입니다.';
+        src.textContent=it.id==='map'?'네이버에서 가져온 결과입니다. 처음 5개입니다.':'구글에서 가져온 결과입니다. 처음 5개입니다.';
         card.appendChild(src);
         const list=document.createElement('div');
         list.className='results';
@@ -659,7 +664,7 @@ document.getElementById('copyResult').addEventListener('click',function(){
       else if(live.state==='unconfigured' || live.state==='error') lines.push('실제 검색 결과: 검색 결과를 가져오지 못했습니다.');
       else if(live.state==='empty') lines.push('실제 검색 결과: 검색 결과가 없습니다.');
       else {
-        lines.push('실제 검색 결과 (네이버, 처음 5개):');
+        lines.push('실제 검색 결과 ('+(it.id==='map'?'네이버':'구글')+', 처음 5개):');
         live.items.forEach(function(r){
           lines.push('- '+r.title+(r.address?' / '+r.address:''));
           if(r.description) lines.push('  '+r.description);

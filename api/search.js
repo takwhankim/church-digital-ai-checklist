@@ -1,10 +1,7 @@
-// 네이버 검색 API를 부르는 Vercel 서버 함수입니다.
-// NAVER API HUB(네이버 클라우드 플랫폼) 방식을 씁니다.
-// 호스트: https://naverapihub.apigw.ntruss.com
-// 지역 검색: GET /search/v1/local (display 1~5)
-// 웹문서 검색: GET /search/v1/webkr
-// 인증 헤더: X-NCP-APIGW-API-KEY-ID, X-NCP-APIGW-API-KEY
-// 키는 환경 변수 NAVER_CLIENT_ID, NAVER_CLIENT_SECRET에서만 읽습니다.
+// 검색 결과를 SerpAPI로 가져오는 Vercel 서버 함수입니다.
+// 지도에서 찾기: engine=naver (네이버 검색 결과)
+// 동네에서 찾기: engine=google (구글 검색 결과)
+// 키는 환경 변수 SERPAPI_API_KEY에서만 읽습니다.
 // 키가 없으면 {configured:false}를 돌려줍니다. 키를 파일, 대화창, 로그에 적지 않습니다.
 
 function stripTags(s) {
@@ -21,9 +18,8 @@ function stripTags(s) {
 
 module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
-  const id = process.env.NAVER_CLIENT_ID;
-  const secret = process.env.NAVER_CLIENT_SECRET;
-  if (!id || !secret) {
+  const key = process.env.SERPAPI_API_KEY;
+  if (!key) {
     return res.status(200).json({ configured: false });
   }
   const kind = req.query && req.query.kind === 'local' ? 'local' : 'web';
@@ -31,45 +27,45 @@ module.exports = async (req, res) => {
   if (!q) {
     return res.status(400).json({ configured: true, ok: false, error: 'missing query' });
   }
-  const endpoint = kind === 'local'
-    ? 'https://naverapihub.apigw.ntruss.com/search/v1/local'
-    : 'https://naverapihub.apigw.ntruss.com/search/v1/webkr';
-  const url = endpoint + '?query=' + encodeURIComponent(q) + '&display=5&format=json';
+  const engine = kind === 'local' ? 'naver' : 'google';
+  const param = kind === 'local' ? 'query' : 'q';
+  const url = 'https://serpapi.com/search.json?engine=' + engine + '&' + param + '=' + encodeURIComponent(q) + '&num=5&api_key=' + encodeURIComponent(key);
   try {
-    const r = await fetch(url, {
-      headers: {
-        'X-NCP-APIGW-API-KEY-ID': id,
-        'X-NCP-APIGW-API-KEY': secret
-      }
-    });
+    const r = await fetch(url);
     if (!r.ok) {
       return res.status(200).json({ configured: true, ok: false, status: r.status });
     }
     const data = await r.json();
-    const items = (data.items || []).map(function (it) {
-      if (kind === 'local') {
-        return {
-          title: stripTags(it.title),
-          address: stripTags(it.roadAddress || it.address),
-          description: stripTags(it.category || '')
-        };
-      }
+    if (data.error) {
+      return res.status(200).json({ configured: true, ok: false, error: 'search error' });
+    }
+    let raw = [];
+    if (Array.isArray(data.local_results) && data.local_results.length > 0) {
+      raw = data.local_results;
+    } else if (Array.isArray(data.organic_results)) {
+      raw = data.organic_results;
+    }
+    const items = raw.slice(0, 5).map(function (it) {
       return {
         title: stripTags(it.title),
-        address: '',
-        description: stripTags(it.description)
+        address: stripTags(it.address || ''),
+        description: stripTags(it.snippet || it.description || '')
       };
     });
+    const total = data.search_information && typeof data.search_information.total_results === 'number'
+      ? data.search_information.total_results
+      : items.length;
     return res.status(200).json({
       configured: true,
       ok: true,
       kind: kind,
+      engine: engine,
       query: q,
-      total: typeof data.total === 'number' ? data.total : items.length,
+      total: total,
       items: items
     });
   } catch (e) {
-    console.error('naver search fetch failed');
+    console.error('search fetch failed');
     return res.status(200).json({ configured: true, ok: false, error: 'fetch failed' });
   }
 };
