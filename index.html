@@ -31,9 +31,12 @@ a{color:var(--blue);text-decoration:underline;text-underline-offset:3px}
 .page{
   max-width:640px;
   margin:0 auto;
-  padding:64px 24px 80px;
+  padding:56px 24px 48px;
+  min-height:100vh;
+  display:flex;
+  flex-direction:column;
 }
-@media(max-width:640px){.page{padding:48px 20px 64px}}
+@media(max-width:640px){.page{padding:40px 20px 40px}}
 .eyebrow{
   font-size:13px;font-weight:500;color:var(--muted);
   margin:0 0 24px;
@@ -47,9 +50,17 @@ h1{
 .deck{font-size:17px;font-weight:400;line-height:1.8;color:#333;margin:0 0 24px}
 .meta{
   font-size:14px;color:var(--muted);
-  padding:0;margin:0 0 40px;
+  padding:0;margin:0 0 32px;
 }
 .meta span+span:before{content:"·";margin:0 10px;color:#bbb}
+.search-mock{
+  display:flex;justify-content:space-between;align-items:center;gap:12px;
+  border:1px solid #ddd;border-radius:8px;
+  padding:13px 16px;margin:0 0 16px;
+  font-size:15px;color:#555;
+}
+.search-mock b{color:var(--blue);font-weight:600;flex:0 0 auto}
+.search-note{font-size:13.5px;color:var(--muted);margin:0 0 32px}
 h2{
   font-family:var(--font);
   font-weight:700;font-size:23px;line-height:1.35;letter-spacing:-0.02em;margin:0 0 8px;
@@ -80,12 +91,13 @@ h2{
 .item .t{font-weight:600;font-size:16px;line-height:1.6;letter-spacing:-0.01em}
 .item .d{font-size:14.5px;color:var(--muted);line-height:1.7;margin-top:2px}
 .item:has(input:checked) .t{color:var(--muted)}
-.step{display:none}
-.step.active{display:block}
-.progress{
-  font-size:13px;font-weight:600;color:var(--blue);
-  margin:0 0 24px;
-}
+.step{display:none;flex:1;flex-direction:column}
+.step.active{display:flex}
+.progress{margin:0 0 24px}
+.pbar{height:2px;background:var(--line);border-radius:1px;overflow:hidden;margin-bottom:10px}
+.pbar i{display:block;height:100%;background:var(--blue)}
+.progress .ptext{font-size:13px;font-weight:500;color:var(--muted)}
+.progress .ptext b{color:var(--blue);font-weight:700}
 .score-line{
   font-size:14px;color:var(--muted);
   margin:24px 0 0;
@@ -122,7 +134,7 @@ h2{
 .field input:focus{outline:none;border-color:var(--blue)}
 .nav{
   display:flex;justify-content:space-between;align-items:center;gap:12px;
-  margin-top:40px;padding-top:24px;border-top:1px solid var(--line);
+  margin-top:auto;padding-top:24px;border-top:1px solid var(--line);
 }
 .nav .spacer{flex:1}
 .btn{
@@ -136,9 +148,21 @@ h2{
 .btn:disabled{opacity:.4;cursor:default}
 .result-num{font-size:44px;font-weight:800;letter-spacing:-0.02em;line-height:1;margin:8px 0 16px}
 .result-num small{font-size:18px;color:var(--muted);font-weight:500}
+.areas{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:20px 0 8px}
+.area{border:1px solid var(--line);border-radius:8px;padding:14px 12px}
+.area .an{font-size:13px;color:var(--muted);margin-bottom:4px}
+.area .as{font-size:20px;font-weight:800;letter-spacing:-0.02em}
+.area .as small{font-size:13px;color:var(--muted);font-weight:500}
+.todo{list-style:none;margin:12px 0 0;padding:0}
+.todo li{padding:14px 0;border-top:1px solid var(--line)}
+.todo li:first-child{border-top:none}
+.todo .tt{font-weight:600;font-size:15px;line-height:1.6}
+.todo .ta{font-size:14px;color:var(--muted);line-height:1.7;margin-top:2px}
+.todo .done{font-size:14.5px;color:var(--muted)}
+.copy-result-row{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:24px 0 0}
+.copy-result-row p{font-size:13.5px;color:var(--muted);margin:0}
 .book-title{font-weight:800;font-size:22px;line-height:1.45;letter-spacing:-0.02em;margin:0 0 12px}
 .bib{font-size:14px;color:var(--muted);margin-top:14px}
-footer{margin-top:56px;padding-top:16px;border-top:1px solid var(--line);font-size:12px;color:var(--muted)}
 </style>
 </head>
 <body>
@@ -146,27 +170,29 @@ footer{margin-top:56px;padding-top:16px;border-top:1px solid var(--line);font-si
 
 <!-- 1 / 5 소개 -->
 <section class="step active" data-step="1">
+<div class="progress"><div class="pbar"><i style="width:20%"></i></div><p class="ptext"><b>1 / 5</b> · 시작</p></div>
 <p class="eyebrow">교회 디지털 AI · 무료 점검표</p>
 <h1>우리 교회는<br>검색에서 보이나요?</h1>
 <p class="deck">처음 교회를 찾는 분은 예배당 문보다 검색 화면을 먼저 만납니다. 휴대전화를 들고 15분만 따라 해 보세요. 발견되고, 신뢰받고, 연결되는 세 단계에서 우리 교회의 빈칸이 보입니다.</p>
 <p class="meta"><span>15분</span><span>12개 항목</span><span>휴대전화 하나로 충분합니다</span></p>
-<p style="font-size:14px;color:var(--muted)">되는 것에는 표시만 하세요. 한 단계씩, 한 화면씩 진행합니다.</p>
+<div class="search-mock"><span>“○○ 근처 교회 추천해줘”</span><b>검색</b></div>
+<p class="search-note">되는 것에는 표시만 하세요. 한 단계씩, 한 화면씩 진행합니다.</p>
 <div class="nav">
-<span class="progress">1 / 5</span>
+<span class="spacer"></span>
 <button class="btn btn-next" type="button" data-goto="2">시작하기</button>
 </div>
 </section>
 
 <!-- 2 / 5 발견되기 -->
 <section class="step" data-step="2">
-<p class="progress">2 / 5</p>
-<span class="step-label">01 · 발견되기</span>
+<div class="progress"><div class="pbar"><i style="width:40%"></i></div><p class="ptext"><b>2 / 5</b> · 1단계 발견되기</p></div>
+<span class="step-label">1단계 · 발견되기</span>
 <h2>검색에서 만날 수 있나요?</h2>
 <p class="lead">찾는 사람이 먼저 우리 교회를 만나는지 확인합니다.</p>
-<label class="item"><input type="checkbox"><span><span class="t">지역 검색에 교회가 나옵니다.</span><br><span class="d">네이버·구글 지도에서 교회 이름, 주소, 전화번호가 정확합니다.</span></span></label>
-<label class="item"><input type="checkbox"><span><span class="t">제목이 검색하는 말과 닮았습니다.</span><br><span class="d">“○○동 교회”, “○○ 지역 새가족”처럼 실제 표현을 씁니다.</span></span></label>
-<label class="item"><input type="checkbox"><span><span class="t">홈페이지 첫 화면에 핵심 정보가 있습니다.</span><br><span class="d">교회 이름, 지역, 예배 시간이 스크롤 없이 보입니다.</span></span></label>
-<label class="item"><input type="checkbox"><span><span class="t">AI 답변에서도 교회가 언급됩니다.</span><br><span class="d">“○○ 근처 교회 추천해줘”라고 물어보고 답을 확인합니다.</span></span></label>
+<label class="item" data-action="지도 정보 수정하기"><input type="checkbox"><span><span class="t">지역 검색에 교회가 나옵니다.</span><br><span class="d">네이버·구글 지도에서 교회 이름, 주소, 전화번호가 정확합니다.</span></span></label>
+<label class="item" data-action="홈페이지 제목을 실제 검색 표현으로 바꾸기"><input type="checkbox"><span><span class="t">제목이 검색하는 말과 닮았습니다.</span><br><span class="d">“○○동 교회”, “○○ 지역 새가족”처럼 실제 표현을 씁니다.</span></span></label>
+<label class="item" data-action="첫 화면에 교회 이름, 지역, 예배 시간 넣기"><input type="checkbox"><span><span class="t">홈페이지 첫 화면에 핵심 정보가 있습니다.</span><br><span class="d">교회 이름, 지역, 예배 시간이 스크롤 없이 보입니다.</span></span></label>
+<label class="item" data-action="AI에 “○○ 근처 교회 추천해줘”라고 물어보고 확인하기"><input type="checkbox"><span><span class="t">AI 답변에서도 교회가 언급됩니다.</span><br><span class="d">“○○ 근처 교회 추천해줘”라고 물어보고 답을 확인합니다.</span></span></label>
 <p class="score-line">지금까지 표시한 항목 <strong><span class="count">0</span> / 12</strong></p>
 <div class="nav">
 <button class="btn btn-prev" type="button" data-goto="1">이전</button>
@@ -176,14 +202,14 @@ footer{margin-top:56px;padding-top:16px;border-top:1px solid var(--line);font-si
 
 <!-- 3 / 5 신뢰하기 -->
 <section class="step" data-step="3">
-<p class="progress">3 / 5</p>
-<span class="step-label">02 · 신뢰하기</span>
+<div class="progress"><div class="pbar"><i style="width:60%"></i></div><p class="ptext"><b>3 / 5</b> · 2단계 신뢰하기</p></div>
+<span class="step-label">2단계 · 신뢰하기</span>
 <h2>정보가 살아 있나요?</h2>
 <p class="lead">처음 보는 사람이 정보를 믿을 수 있는지 확인합니다.</p>
-<label class="item"><input type="checkbox"><span><span class="t">예배·모임 시간이 최신입니다.</span><br><span class="d">홈페이지, 지도, 소셜미디어의 시간이 서로 같습니다.</span></span></label>
-<label class="item"><input type="checkbox"><span><span class="t">사진이 실제 공동체를 보여줍니다.</span><br><span class="d">건물만이 아니라 예배와 모임의 분위기가 보입니다.</span></span></label>
-<label class="item"><input type="checkbox"><span><span class="t">최근 소식이 올라와 있습니다.</span><br><span class="d">한 달 안에 설교, 행사, 공동체 소식이 한 번은 게시됐습니다.</span></span></label>
-<label class="item"><input type="checkbox"><span><span class="t">담당자와 연락 방법이 분명합니다.</span><br><span class="d">문의 전화나 메시지 창구가 실제로 답을 줍니다.</span></span></label>
+<label class="item" data-action="홈페이지, 지도, 소셜미디어의 시간을 같은 내용으로 맞추기"><input type="checkbox"><span><span class="t">예배·모임 시간이 최신입니다.</span><br><span class="d">홈페이지, 지도, 소셜미디어의 시간이 서로 같습니다.</span></span></label>
+<label class="item" data-action="예배와 모임 분위기가 보이는 사진 올리기"><input type="checkbox"><span><span class="t">사진이 실제 공동체를 보여줍니다.</span><br><span class="d">건물만이 아니라 예배와 모임의 분위기가 보입니다.</span></span></label>
+<label class="item" data-action="한 달 안에 설교, 행사, 공동체 소식 한 번 게시하기"><input type="checkbox"><span><span class="t">최근 소식이 올라와 있습니다.</span><br><span class="d">한 달 안에 설교, 행사, 공동체 소식이 한 번은 게시됐습니다.</span></span></label>
+<label class="item" data-action="문의 전화나 메시지 창구가 실제로 답을 주는지 확인하기"><input type="checkbox"><span><span class="t">담당자와 연락 방법이 분명합니다.</span><br><span class="d">문의 전화나 메시지 창구가 실제로 답을 줍니다.</span></span></label>
 <p class="score-line">지금까지 표시한 항목 <strong><span class="count">0</span> / 12</strong></p>
 <div class="nav">
 <button class="btn btn-prev" type="button" data-goto="2">이전</button>
@@ -193,14 +219,14 @@ footer{margin-top:56px;padding-top:16px;border-top:1px solid var(--line);font-si
 
 <!-- 4 / 5 연결되기 -->
 <section class="step" data-step="4">
-<p class="progress">4 / 5</p>
-<span class="step-label">03 · 연결되기</span>
+<div class="progress"><div class="pbar"><i style="width:80%"></i></div><p class="ptext"><b>4 / 5</b> · 3단계 연결되기</p></div>
+<span class="step-label">3단계 · 연결되기</span>
 <h2>다음 걸음이 쉬운가요?</h2>
 <p class="lead">찾아온 사람이 다음으로 무엇을 하면 되는지 확인합니다.</p>
-<label class="item"><input type="checkbox"><span><span class="t">찾아오는 길이 한 번에 열립니다.</span><br><span class="d">지도 링크, 주차, 대중교통 안내가 함께 있습니다.</span></span></label>
-<label class="item"><input type="checkbox"><span><span class="t">부담 없는 첫 참여가 있습니다.</span><br><span class="d">예배 외에 둘러보기, 상담, 모임 참관이 가능합니다.</span></span></label>
-<label class="item"><input type="checkbox"><span><span class="t">처음 방문 안내가 따로 있습니다.</span><br><span class="d">어디로 가서 누구를 만나면 되는지 적혀 있습니다.</span></span></label>
-<label class="item"><input type="checkbox"><span><span class="t">모바일에서 버튼이 잘 눌립니다.</span><br><span class="d">전화, 지도, 문의 버튼이 작거나 가려지지 않습니다.</span></span></label>
+<label class="item" data-action="지도 링크, 주차, 대중교통 안내 함께 적기"><input type="checkbox"><span><span class="t">찾아오는 길이 한 번에 열립니다.</span><br><span class="d">지도 링크, 주차, 대중교통 안내가 함께 있습니다.</span></span></label>
+<label class="item" data-action="둘러보기, 상담, 모임 참관 안내 적기"><input type="checkbox"><span><span class="t">부담 없는 첫 참여가 있습니다.</span><br><span class="d">예배 외에 둘러보기, 상담, 모임 참관이 가능합니다.</span></span></label>
+<label class="item" data-action="어디로 가서 누구를 만나면 되는지 적기"><input type="checkbox"><span><span class="t">처음 방문 안내가 따로 있습니다.</span><br><span class="d">어디로 가서 누구를 만나면 되는지 적혀 있습니다.</span></span></label>
+<label class="item" data-action="전화, 지도, 문의 버튼이 잘 눌리는지 확인하기"><input type="checkbox"><span><span class="t">모바일에서 버튼이 잘 눌립니다.</span><br><span class="d">전화, 지도, 문의 버튼이 작거나 가려지지 않습니다.</span></span></label>
 <p class="score-line">지금까지 표시한 항목 <strong><span class="count">0</span> / 12</strong></p>
 <div class="nav">
 <button class="btn btn-prev" type="button" data-goto="3">이전</button>
@@ -210,17 +236,31 @@ footer{margin-top:56px;padding-top:16px;border-top:1px solid var(--line);font-si
 
 <!-- 5 / 5 결과 + 실행 -->
 <section class="step" data-step="5">
-<p class="progress">5 / 5</p>
+<div class="progress"><div class="pbar"><i style="width:100%"></i></div><p class="ptext"><b>5 / 5</b> · 결과</p></div>
 <span class="step-label">결과</span>
 <h2>표시가 몇 개인가요?</h2>
 <div class="result-num"><span id="count">0</span> <small>/ 12</small></div>
 <p id="result" style="margin:0 0 16px">아직 표시한 항목이 없습니다.</p>
+<div class="areas">
+<div class="area"><div class="an">발견되기</div><div class="as"><span id="area1">0</span> <small>/ 4</small></div></div>
+<div class="area"><div class="an">신뢰하기</div><div class="as"><span id="area2">0</span> <small>/ 4</small></div></div>
+<div class="area"><div class="an">연결되기</div><div class="as"><span id="area3">0</span> <small>/ 4</small></div></div>
+</div>
 <ul class="guide">
 <li><strong>10개 이상</strong>이면 기본기가 좋습니다.</li>
 <li><strong>6–9개</strong>면 빈칸 중 가장 앞 단계 하나를 고치세요.</li>
 <li><strong>5개 이하</strong>면 지도 정보와 예배 시간부터 이번 주에 고쳐 보세요.</li>
 </ul>
 <p style="font-size:14.5px;color:var(--muted)">점검 뒤 가장 앞 단계부터, 1가지만 수정하세요.</p>
+
+<h2 style="margin-top:40px">아직 빈칸인 항목</h2>
+<p style="font-size:14.5px;color:var(--muted);margin:0 0 4px">표시하지 못한 항목입니다. 가장 앞 단계의 것부터 하나만 고치세요.</p>
+<ul class="todo" id="todo"></ul>
+
+<div class="copy-result-row">
+<button class="btn btn-next" type="button" id="copyResult">결과 복사하기</button>
+<p>복사한 결과는 메모나 문서에 붙여넣을 수 있습니다.</p>
+</div>
 
 <h2 style="margin-top:40px">전부 고치지 마세요.<br>하나만 먼저 고치세요.</h2>
 <p style="margin-top:12px">점검표에서 표시하지 못한 항목 중 가장 앞 단계의 것을 고르세요. 발견되지 않으면 좋은 콘텐츠도, 따뜻한 안내도 닿지 않습니다.</p>
@@ -263,7 +303,6 @@ footer{margin-top:56px;padding-top:16px;border-top:1px solid var(--line);font-si
 </div>
 </section>
 
-<footer>교회 디지털 AI · 무료 점검표</footer>
 </div>
 <script>
 const steps=document.querySelectorAll('.step');
@@ -276,16 +315,41 @@ document.querySelectorAll('[data-goto]').forEach(btn=>{
   btn.addEventListener('click',()=>showStep(parseInt(btn.dataset.goto,10)));
 });
 const boxes=document.querySelectorAll('input[type=checkbox]');
+const items=[...document.querySelectorAll('.item')];
 const countEl=document.getElementById('count');
 const resultEl=document.getElementById('result');
+const todoEl=document.getElementById('todo');
+const areaEls=[document.getElementById('area1'),document.getElementById('area2'),document.getElementById('area3')];
+function areaCount(i){
+  const sec=document.querySelector('section[data-step="'+(i+2)+'"]');
+  return [...sec.querySelectorAll('input[type=checkbox]')].filter(b=>b.checked).length;
+}
 function update(){
   const n=[...boxes].filter(b=>b.checked).length;
   countEl.textContent=n;
   document.querySelectorAll('.count').forEach(el=>el.textContent=n);
+  areaEls.forEach((el,i)=>{ el.textContent=areaCount(i); });
   if(n===0) resultEl.textContent='아직 표시한 항목이 없습니다.';
   else if(n>=10) resultEl.textContent='10개 이상이면 기본기가 좋습니다.';
   else if(n>=6) resultEl.textContent='6–9개면 빈칸 중 가장 앞 단계 하나를 고치세요.';
   else resultEl.textContent='5개 이하면 지도 정보와 예배 시간부터 이번 주에 고쳐 보세요.';
+  const unchecked=items.filter(it=>!it.querySelector('input').checked);
+  todoEl.innerHTML='';
+  if(unchecked.length===0){
+    const li=document.createElement('li');
+    li.innerHTML='<span class="done">빈칸이 없습니다. 기본기가 좋습니다.</span>';
+    todoEl.appendChild(li);
+  } else {
+    unchecked.forEach(it=>{
+      const title=it.querySelector('.t').textContent;
+      const action=it.dataset.action;
+      const li=document.createElement('li');
+      li.innerHTML='<div class="tt"></div><div class="ta"></div>';
+      li.querySelector('.tt').textContent=title;
+      li.querySelector('.ta').textContent=action;
+      todoEl.appendChild(li);
+    });
+  }
 }
 boxes.forEach(b=>b.addEventListener('change',update));
 update();
@@ -297,6 +361,44 @@ document.querySelectorAll('.copy').forEach(btn=>{
     setTimeout(()=>{btn.textContent='프롬프트 복사하기'},1600);
   });
 });
+document.getElementById('copyResult').addEventListener('click',function(){
+  const n=[...boxes].filter(b=>b.checked).length;
+  const lines=[
+    '우리 교회는 검색에서 보이나요? — 점검 결과',
+    '총 '+n+' / 12',
+    '발견되기 '+areaCount(0)+' / 4 · 신뢰하기 '+areaCount(1)+' / 4 · 연결되기 '+areaCount(2)+' / 4',
+    resultEl.textContent
+  ];
+  const unchecked=items.filter(it=>!it.querySelector('input').checked);
+  if(unchecked.length===0){
+    lines.push('아직 빈칸인 항목: 없음');
+  } else {
+    lines.push('아직 빈칸인 항목:');
+    unchecked.forEach(it=>{
+      lines.push('- '+it.querySelector('.t').textContent+' — '+it.dataset.action);
+    });
+  }
+  const text=lines.join('\n');
+  const done=()=>{
+    this.textContent='복사했습니다';
+    setTimeout(()=>{ this.textContent='결과 복사하기'; },1600);
+  };
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done,()=>fallbackCopy(text,done));
+  } else {
+    fallbackCopy(text,done);
+  }
+});
+function fallbackCopy(text,done){
+  const ta=document.createElement('textarea');
+  ta.value=text;
+  ta.style.position='fixed'; ta.style.opacity='0';
+  document.body.appendChild(ta);
+  ta.select();
+  try{ document.execCommand('copy'); }catch(e){}
+  document.body.removeChild(ta);
+  done();
+}
 </script>
 </body>
 </html>
