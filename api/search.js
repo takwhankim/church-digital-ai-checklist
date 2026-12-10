@@ -26,6 +26,16 @@ function decodeEntities(s) {
     .trim();
 }
 
+// 주소에 들어가는 URL은 %EC%9D%BC 같은 인코딩을 한글로 풀어서 보여줍니다.
+// 풀 수 없는 주소는 그대로 둡니다.
+function decodeUrl(s) {
+  try {
+    return decodeURIComponent(String(s || ''));
+  } catch (e) {
+    return String(s || '');
+  }
+}
+
 async function fetchNaverHtml(query) {
   const url = 'https://search.naver.com/search.naver?query=' + encodeURIComponent(query);
   const r = await fetch(url, {
@@ -144,7 +154,7 @@ async function naverSearch(q, area) {
       heading: '웹사이트',
       numbered: true,
       items: web.slice(0, 5).map(function (w) {
-        return { title: w.title, address: w.url.replace(/^https?:\/\//, '') };
+        return { title: w.title, address: decodeUrl(w.url.replace(/^https?:\/\//, '')) };
       })
     });
   }
