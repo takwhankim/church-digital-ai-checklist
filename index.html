@@ -268,12 +268,55 @@ function normalizeUrl(raw){
   return u;
 }
 
+// 입력한 글자가 낱자(자모)로 들어왔을 때 온전한 글자로 합쳐줍니다.
+// 복사해서 붙여넣은 글자나 일부 키보드에서 낱자로 들어오는 경우를 바로잡습니다.
+// 자모는 글자가 아니라 코드 번호로만 다룹니다.
+function composeJamo(s){
+  const CHO=[0x3131,0x3132,0x3134,0x3137,0x3138,0x3139,0x3141,0x3142,0x3143,0x3145,0x3146,0x3147,0x3148,0x3149,0x314A,0x314B,0x314C,0x314D,0x314E];
+  const JUNG=[0x314F,0x3150,0x3151,0x3152,0x3153,0x3154,0x3155,0x3156,0x3157,0x3158,0x3159,0x315A,0x315B,0x315C,0x315D,0x315E,0x315F,0x3160,0x3161];
+  const JONG=[0x3131,0x3132,0x3133,0x3134,0x3135,0x3136,0x3137,0x3139,0x313A,0x313B,0x313C,0x313D,0x313E,0x313F,0x3140,0x3141,0x3142,0x3144,0x3145,0x3146,0x3147,0x3148,0x314A,0x314B,0x314C,0x314D,0x314E];
+  const choIdx=new Map(CHO.map((c,i)=>[c,i]));
+  const jungIdx=new Map(JUNG.map((c,i)=>[c,i]));
+  const jongIdx=new Map(JONG.map((c,i)=>[c,i]));
+  const chars=Array.from(s);
+  let out='';
+  let i=0;
+  while(i<chars.length){
+    const c=chars[i].codePointAt(0);
+    const ci=choIdx.get(c);
+    const ni=i+1<chars.length?jungIdx.get(chars[i+1].codePointAt(0)):undefined;
+    if(ci!==undefined && ni!==undefined){
+      let seq=String.fromCodePoint(0x1100+ci,0x1161+ni);
+      let j=i+2;
+      if(j<chars.length){
+        const ti=jongIdx.get(chars[j].codePointAt(0));
+        if(ti!==undefined){
+          const after=j+1<chars.length?jungIdx.get(chars[j+1].codePointAt(0)):undefined;
+          if(after===undefined){
+            seq+=String.fromCodePoint(0x11A8+ti);
+            j++;
+          }
+        }
+      }
+      out+=seq.normalize('NFC');
+      i=j;
+    } else {
+      out+=chars[i];
+      i++;
+    }
+  }
+  return out.normalize('NFC');
+}
+function cleanText(s){
+  return composeJamo(String(s||'').trim());
+}
+
 function getInputs(){
   return {
-    name: inName.value.trim(),
-    area: inArea.value.trim(),
-    home: inHome.value.trim(),
-    time: inTime.value.trim()
+    name: cleanText(inName.value),
+    area: cleanText(inArea.value),
+    home: cleanText(inHome.value),
+    time: cleanText(inTime.value)
   };
 }
 
