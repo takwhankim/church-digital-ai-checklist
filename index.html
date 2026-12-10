@@ -322,6 +322,15 @@ function cleanText(s){
   return composeJamo(String(s||'').trim());
 }
 
+// 단어 끝소리(받침)에 맞는 조사를 고릅니다. 받침이 있으면 앞 조사(을/으로), 없으면 뒤 조사(를/로)입니다.
+function josa(word,withJong,withoutJong){
+  const s=String(word||'').replace(/[^가-힣]/g,'');
+  if(!s) return withJong;
+  const code=s.charCodeAt(s.length-1)-0xAC00;
+  if(code<0||code>11171) return withJong;
+  return code%28!==0?withJong:withoutJong;
+}
+
 function getInputs(){
   return {
     name: cleanText(inName.value),
@@ -373,41 +382,41 @@ function buildItems(d){
     if(targetRank===1){
       mapGood=true;
       mapVerdict='찾을 수 있습니다';
-      mapReason='네이버에서 “'+d.name+'”을 검색했더니 처음 '+mapLive.total+'개가 나왔습니다. '+orderSentence(mapLive.items)+' 1번째가 우리 교회입니다.';
+      mapReason='네이버에서 “'+d.name+'”'+josa(d.name,'을','를')+' 검색했더니 처음 '+mapLive.total+'개가 나왔습니다. '+orderSentence(mapLive.items)+' 1번째가 우리 교회입니다.';
       mapPraise='네이버 지도에서 우리 교회를 찾을 수 있습니다. 같은 이름의 교회보다 앞에 나옵니다.';
     } else if(typeof targetRank==='number'){
       mapGood=false;
       mapVerdict='찾기 어렵습니다';
-      mapReason='네이버에서 “'+d.name+'”을 검색했더니 처음 '+mapLive.total+'개가 나왔습니다. '+orderSentence(mapLive.items)+' 우리 교회는 '+targetRank+'번째에 나옵니다.';
+      mapReason='네이버에서 “'+d.name+'”'+josa(d.name,'을','를')+' 검색했더니 처음 '+mapLive.total+'개가 나왔습니다. '+orderSentence(mapLive.items)+' 우리 교회는 '+targetRank+'번째에 나옵니다.';
       mapProblem='같은 이름의 교회가 여러 개 나오고, 우리 교회는 '+targetRank+'번째에 나옵니다. 처음 오는 분이 우리 교회를 찾기 어렵습니다.';
       mapSteps=[
         '네이버 지도에서 우리 교회 정보를 등록하거나, 틀린 정보는 수정 신청을 하세요.',
         '주소와 전화번호를 홈페이지와 똑같이 적으세요.',
-        '홈페이지 제목 첫머리에 “'+d.area+'”를 넣으세요.',
-        '수정이 반영됐는지 다른 휴대전화로 “'+d.name+'”을 다시 검색해 확인하세요.'
+        '홈페이지 제목 첫머리에 “'+d.area+'”'+josa(d.area,'을','를')+' 넣으세요.',
+        '수정이 반영됐는지 다른 휴대전화로 “'+d.name+'”'+josa(d.name,'을','를')+' 다시 검색해 확인하세요.'
       ];
     } else {
       mapGood=false;
       mapVerdict='찾기 어렵습니다';
-      mapReason='네이버에서 “'+d.name+'”을 검색했더니 처음 '+mapLive.total+'개가 나왔습니다. '+orderSentence(mapLive.items)+' 그중 우리 교회가 어디인지 알 수 없습니다.';
+      mapReason='네이버에서 “'+d.name+'”'+josa(d.name,'을','를')+' 검색했더니 처음 '+mapLive.total+'개가 나왔습니다. '+orderSentence(mapLive.items)+' 그중 우리 교회가 어디인지 알 수 없습니다.';
       mapProblem='같은 이름의 교회가 여러 개 나오고, 그중 우리 교회가 어디인지 알 수 없습니다. 처음 오는 분이 우리 교회를 찾기 어렵습니다.';
       mapSteps=[
         '네이버 지도에서 우리 교회 정보를 등록하거나, 틀린 정보는 수정 신청을 하세요.',
         '주소와 전화번호를 홈페이지와 똑같이 적으세요.',
-        '홈페이지 제목 첫머리에 “'+d.area+'”를 넣으세요.',
-        '수정이 반영됐는지 다른 휴대전화로 “'+d.name+'”을 다시 검색해 확인하세요.'
+        '홈페이지 제목 첫머리에 “'+d.area+'”'+josa(d.area,'을','를')+' 넣으세요.',
+        '수정이 반영됐는지 다른 휴대전화로 “'+d.name+'”'+josa(d.name,'을','를')+' 다시 검색해 확인하세요.'
       ];
     }
   } else if(mapLive && mapLive.state==='empty'){
     mapGood=false;
     mapVerdict='찾기 어렵습니다';
-    mapReason='네이버에서 “'+d.name+'”을 검색했더니 결과가 없습니다.';
+    mapReason='네이버에서 “'+d.name+'”'+josa(d.name,'을','를')+' 검색했더니 결과가 없습니다.';
     mapProblem='네이버 지도에 우리 교회 정보가 없습니다. 처음 오는 분이 지도에서 우리 교회를 찾을 수 없습니다.';
     mapSteps=[
       '네이버 지도에 우리 교회를 새로 등록하세요.',
       '주소와 전화번호를 홈페이지와 똑같이 적으세요.',
-      '홈페이지 제목 첫머리에 “'+d.area+'”를 넣으세요.',
-      '등록이 반영됐는지 다른 휴대전화로 “'+d.name+'”을 다시 검색해 확인하세요.'
+      '홈페이지 제목 첫머리에 “'+d.area+'”'+josa(d.area,'을','를')+' 넣으세요.',
+      '등록이 반영됐는지 다른 휴대전화로 “'+d.name+'”'+josa(d.name,'을','를')+' 다시 검색해 확인하세요.'
     ];
   }
 
@@ -464,8 +473,8 @@ function buildItems(d){
     mapSteps=[
       '네이버 지도에서 우리 교회 정보를 등록하거나, 틀린 정보는 수정 신청을 하세요.',
       '주소와 전화번호를 홈페이지와 똑같이 적으세요.',
-      '홈페이지 제목 첫머리에 “'+d.area+'”를 넣으세요.',
-      '수정이 반영됐는지 다른 휴대전화로 “'+d.name+'”을 다시 검색해 확인하세요.'
+      '홈페이지 제목 첫머리에 “'+d.area+'”'+josa(d.area,'을','를')+' 넣으세요.',
+      '수정이 반영됐는지 다른 휴대전화로 “'+d.name+'”'+josa(d.name,'을','를')+' 다시 검색해 확인하세요.'
     ];
   }
 
@@ -476,30 +485,30 @@ function buildItems(d){
     if(areaIdx>=0){
       areaGood=true;
       areaVerdict='찾을 수 있습니다';
-      areaReason='구글에서 “'+d.name+'”을 검색했더니 모두 '+areaLive.total+'개가 나왔습니다. '+orderSentence(areaLive.items)+' 그중 '+(areaIdx+1)+'번째에 동네 이름이 들어간 결과가 있습니다.';
+      areaReason='구글에서 “'+d.name+'”'+josa(d.name,'을','를')+' 검색했더니 모두 '+areaLive.total+'개가 나왔습니다. '+orderSentence(areaLive.items)+' 그중 '+(areaIdx+1)+'번째에 동네 이름이 들어간 결과가 있습니다.';
       areaPraise='구글에서 교회 이름으로 검색했을 때 우리 교회가 나옵니다.';
     } else {
       areaGood=false;
       areaVerdict='찾기 어렵습니다';
-      areaReason='구글에서 “'+d.name+'”을 검색했더니 모두 '+areaLive.total+'개가 나왔습니다. '+orderSentence(areaLive.items)+' 그중 동네 이름이 들어간 결과가 없습니다.';
+      areaReason='구글에서 “'+d.name+'”'+josa(d.name,'을','를')+' 검색했더니 모두 '+areaLive.total+'개가 나왔습니다. '+orderSentence(areaLive.items)+' 그중 동네 이름이 들어간 결과가 없습니다.';
       areaProblem='구글에서 교회 이름으로 검색했을 때 동네 이름이 들어간 결과가 없습니다. 처음 오는 분이 우리 교회를 찾기 어렵습니다.';
       areaSteps=[
-        '홈페이지 제목 첫머리에 “'+d.area+'”를 넣으세요.',
-        '홈페이지 첫 문장에도 “'+d.area+'”를 넣으세요.',
+        '홈페이지 제목 첫머리에 “'+d.area+'”'+josa(d.area,'을','를')+' 넣으세요.',
+        '홈페이지 첫 문장에도 “'+d.area+'”'+josa(d.area,'을','를')+' 넣으세요.',
         '지도 정보의 이름도 홈페이지 제목과 똑같이 맞추세요.',
-        '“'+d.name+'”로 검색해 우리 교회가 나오는지 확인하세요.'
+        '“'+d.name+'”'+josa(d.name,'으로','로')+' 검색해 우리 교회가 나오는지 확인하세요.'
       ];
     }
   } else if(areaLive && areaLive.state==='empty'){
     areaGood=false;
     areaVerdict='찾기 어렵습니다';
-    areaReason='구글에서 “'+d.name+'”을 검색했더니 결과가 없습니다.';
+    areaReason='구글에서 “'+d.name+'”'+josa(d.name,'을','를')+' 검색했더니 결과가 없습니다.';
     areaProblem='구글에서 교회 이름으로 검색했을 때 결과가 없습니다. 처음 오는 분이 우리 교회를 찾기 어렵습니다.';
     areaSteps=[
-      '홈페이지 제목 첫머리에 “'+d.area+'”를 넣으세요.',
-      '홈페이지 첫 문장에도 “'+d.area+'”를 넣으세요.',
+      '홈페이지 제목 첫머리에 “'+d.area+'”'+josa(d.area,'을','를')+' 넣으세요.',
+      '홈페이지 첫 문장에도 “'+d.area+'”'+josa(d.area,'을','를')+' 넣으세요.',
       '지도 정보의 이름도 홈페이지 제목과 똑같이 맞추세요.',
-      '“'+d.name+'”로 검색해 우리 교회가 나오는지 확인하세요.'
+      '“'+d.name+'”'+josa(d.name,'으로','로')+' 검색해 우리 교회가 나오는지 확인하세요.'
     ];
   }
 
@@ -554,10 +563,10 @@ function buildItems(d){
       };
     }
     areaSteps=[
-      '홈페이지 제목 첫머리에 “'+d.area+'”를 넣으세요.',
-      '홈페이지 첫 문장에도 “'+d.area+'”를 넣으세요.',
+      '홈페이지 제목 첫머리에 “'+d.area+'”'+josa(d.area,'을','를')+' 넣으세요.',
+      '홈페이지 첫 문장에도 “'+d.area+'”'+josa(d.area,'을','를')+' 넣으세요.',
       '지도 정보의 이름도 홈페이지 제목과 똑같이 맞추세요.',
-      '“'+d.name+'”로 검색해 우리 교회가 나오는지 확인하세요.'
+      '“'+d.name+'”'+josa(d.name,'으로','로')+' 검색해 우리 교회가 나오는지 확인하세요.'
     ];
   }
 
