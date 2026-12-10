@@ -61,9 +61,22 @@ function parseNaverPlaces(htmlText) {
     const parts = text.split('|').map(function (p) { return p.trim(); }).filter(Boolean);
     while (parts.length && (/place\/\d/.test(parts[0]) || parts[0].indexOf('?') === 0 || /^https?:/.test(parts[0]))) parts.shift();
     if (!parts.length) continue;
-    const name = parts[0];
+    const nameParts = [];
+    const phoneIdx = parts.findIndex(function (p) { return /^\d{2,3}-\d{3,4}-\d{4}$/.test(p) || /^0507-\d{4}-\d{4}$/.test(p); });
+    if (phoneIdx >= 2) {
+      // 이름은 전화번호 앞, 종류(개신교 등) 앞까지입니다. 지점 이름이 앞에 붙기도 합니다.
+      for (let j = 0; j < phoneIdx - 1; j++) nameParts.push(parts[j]);
+    } else {
+      const locIdx = parts.indexOf('현재 위치에서');
+      if (locIdx >= 2) {
+        for (let j = 0; j < locIdx - 1; j++) nameParts.push(parts[j]);
+      } else if (parts.length) {
+        nameParts.push(parts[0]);
+      }
+    }
+    const name = nameParts.join(' ');
     if (!name) continue;
-    const phonePart = parts.find(function (p) { return /^\d{2,3}-\d{3,4}-\d{4}$/.test(p) || /^0507-\d{4}-\d{4}$/.test(p); });
+    const phonePart = phoneIdx >= 0 ? parts[phoneIdx] : '';
     const phone = phonePart || '';
     const detailIdx = parts.indexOf('상세주소');
     const neighborhood = detailIdx > 0 ? parts[detailIdx - 1] : '';
