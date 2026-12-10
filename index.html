@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>우리 교회는 검색에서 보이나요? — 교회 디지털 AI · 무료 검색 진단</title>
-<meta name="description" content="교회 이름과 동네를 적어주세요. 처음 오는 분이 검색에서 우리 교회를 찾을 수 있는지 알려드리고, 안 보이는 곳은 어떻게 고치는지 알려드립니다.">
+<title>우리 교회는 검색에서 보이나요? — 교회 디지털 AI · 무료</title>
+<meta name="description" content="아래에 우리 교회 이름과 동네를 적어주세요. 처음 오는 분이 검색에서 우리 교회를 찾을 수 있는지, 안 보이면 어디를 고쳐야 하는지 바로 알려드립니다. 1분이면 됩니다.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
 :root{
@@ -56,6 +56,7 @@ h1{
   .deck{font-size:16px;line-height:1.75;margin-bottom:16px}
 }
 .deck{font-size:17px;font-weight:400;line-height:1.8;color:#333;margin:0 0 24px}
+.howto{font-size:15px;line-height:1.8;color:#333;margin:0 0 24px}
 h2{
   font-family:var(--font);
   font-weight:700;font-size:23px;line-height:1.35;letter-spacing:-0.02em;margin:0 0 8px;
@@ -112,6 +113,8 @@ h2{
   padding:14px 16px;font-size:14.5px;line-height:1.75;margin:0 0 14px;
 }
 .card .fix b{font-weight:700}
+.fix ol{margin:8px 0 0;padding-left:20px}
+.fix li{margin:6px 0}
 .result-box{
   border:1px solid var(--line);border-radius:8px;
   padding:14px 16px;margin:0 0 14px;
@@ -165,54 +168,57 @@ h2{
 <body>
 <div class="page">
 
-<!-- 1 / 2 입력 -->
+<!-- 1 / 2 -->
 <section class="step active" data-step="1">
-<div class="progress"><div class="pbar"><i style="width:50%"></i></div><p class="ptext"><b>1 / 2</b> · 교회 정보 입력</p></div>
-<p class="eyebrow">교회 디지털 AI · 무료 검색 진단</p>
+<div class="progress"><div class="pbar"><i style="width:50%"></i></div><p class="ptext"><b>1 / 2</b> · 교회 이름과 동네 적기</p></div>
+<p class="eyebrow">무료 · 1분이면 됩니다</p>
 <h1>우리 교회는<br>검색에서 보이나요?</h1>
-<p class="deck">교회 이름과 동네를 적어주세요. 처음 오는 분이 검색에서 우리 교회를 찾을 수 있는지 알려드리고, 안 보이는 곳은 어떻게 고치는지 알려드립니다.</p>
-
-<h2 style="margin:4px 0 18px">검색 키워드를 적어주세요</h2>
+<p class="deck">아래에 우리 교회 이름과 동네를 적어주세요. 처음 오는 분이 검색에서 우리 교회를 찾을 수 있는지, 안 보이면 어디를 고쳐야 하는지 바로 알려드립니다. 1분이면 됩니다.</p>
+<p class="howto">하는 방법: 1. 우리 교회 이름을 적으세요. 2. 교회 동네를 적으세요. 3. 아래 파란 버튼을 누르세요.</p>
 
 <div class="field">
-<label for="inName">검색 키워드 1: 교회 이름</label>
-<input id="inName" type="text" placeholder="예: 서초동행복교회" autocomplete="off">
+<label for="inName">교회 이름</label>
+<input id="inName" type="text" placeholder="우리 교회 이름" autocomplete="off">
+<p class="hint">처음 오는 분이 검색창에 입력하는 우리 교회 이름입니다.</p>
 </div>
 <div class="field">
-<label for="inArea">검색 키워드 2: 동네</label>
+<label for="inArea">동네</label>
 <input id="inArea" type="text" placeholder="예: 서초동" autocomplete="off">
+<p class="hint">교회가 있는 동네 이름입니다.</p>
 </div>
 <div class="field">
-<label for="inHome">홈페이지 주소 <span class="opt">선택</span></label>
-<input id="inHome" type="text" placeholder="예: www.examplechurch.kr" autocomplete="off" inputmode="url">
+<label for="inHome">홈페이지 주소 <span class="opt">(선택)</span></label>
+<input id="inHome" type="text" placeholder="없으면 비워두세요" autocomplete="off" inputmode="url">
+<p class="hint">우리 교회 홈페이지 주소입니다. 없으면 비워두세요.</p>
 </div>
 <div class="field">
-<label for="inTime">예배 시간 <span class="opt">선택</span></label>
-<input id="inTime" type="text" placeholder="예: 일요일 오전 11시" autocomplete="off">
+<label for="inTime">예배 시간 <span class="opt">(선택)</span></label>
+<input id="inTime" type="text" placeholder="없으면 비워두세요" autocomplete="off">
+<p class="hint">주일 예배 시간입니다. 없으면 비워두세요.</p>
 </div>
 
 <p class="form-error" id="formError" role="alert">교회 이름과 동네를 적어주세요.</p>
 <p class="privacy">적어주신 정보는 이 화면에서만 쓰고, 어디에도 보내지 않습니다.</p>
 
-<div style="margin:8px 0 24px"><button class="btn btn-next" type="button" id="goResultTop" style="width:100%;padding:15px 22px;font-size:16px">진단 결과 보기 →</button></div>
+<div style="margin:8px 0 24px"><button class="btn btn-next" type="button" id="goResultTop" style="width:100%;padding:15px 22px;font-size:16px">결과 보기 →</button></div>
 <div class="nav">
 <span class="spacer"></span>
-<button class="btn btn-next" type="button" id="goResultNav">진단 결과 보기</button>
+<button class="btn btn-next" type="button" id="goResultNav">결과 보기</button>
 </div>
 </section>
 
-<!-- 2 / 2 결과 리포트 -->
+<!-- 2 / 2 -->
 <section class="step" data-step="2">
-<div class="progress"><div class="pbar"><i style="width:100%"></i></div><p class="ptext"><b>2 / 2</b> · 진단 결과</p></div>
-<span class="step-label">진단 결과</span>
-<h2>처음 오는 분이 보는<br>검색 화면입니다</h2>
+<div class="progress"><div class="pbar"><i style="width:100%"></i></div><p class="ptext"><b>2 / 2</b> · 결과</p></div>
+<span class="step-label">결과</span>
+<h2>확인 결과입니다</h2>
 <p class="summary" id="summary"></p>
 
 <div id="cards"></div>
 
 <div class="book-box">
-<h3>이 빈칸을 채우는 방법이 책에 있습니다.</h3>
-<p>검색에서 교회가 보이는 방법, AI 시대에 교회가 준비할 일을 한 권에 담았습니다.</p>
+<h3>더 많은 방법은 책에 있습니다.</h3>
+<p>여기에 나온 네 가지 해결 방법은 끝까지 알려드렸습니다. 교회가 검색과 AI 시대에 준비할 더 많은 방법은 책에 있습니다.</p>
 <p class="bib">『교회 디지털 AI: 기술은 교회를 어떻게 바꿨을까』 김택환 지음 · 샘솟는기쁨 · 352쪽</p>
 <div class="buy-links">
 <a href="https://www.aladin.co.kr/shop/wproduct.aspx?ItemId=407828983" target="_blank" rel="noopener">알라딘에서 보기</a>
@@ -222,7 +228,7 @@ h2{
 
 <div class="copy-result-row">
 <button class="btn btn-next" type="button" id="copyResult">결과 복사하기</button>
-<p>입력 정보와 항목별 해결 방법을 복사해 메모나 문서에 붙여넣을 수 있습니다.</p>
+<p>교회 이름과 동네, 항목별 해결 방법을 복사해 메모나 문서에 붙여넣을 수 있습니다.</p>
 </div>
 
 <div class="nav">
@@ -295,7 +301,13 @@ function buildItems(d){
       reason:nameHasArea?'교회 이름에 동네 이름이 들어 있습니다.':'교회 이름에 동네 이름이 없습니다.',
       praise:'교회 이름에 동네 이름이 들어 있습니다. 처음 오는 분이 지도에서 우리 교회를 찾을 수 있습니다.',
       problem:'교회 이름에 동네 이름이 없어서 지도에서 찾기 어렵습니다.',
-      fix:'지도 정보와 홈페이지 제목에 동네 이름을 넣으세요. 예: “'+d.area+'에 있는 '+d.name+'”.'
+      steps:[
+        '네이버 지도에서 “'+d.name+'”을 검색하세요.',
+        '교회 정보가 틀렸으면 정보 수정을 신청하세요.',
+        '주소와 전화번호를 홈페이지와 똑같이 적으세요.',
+        '홈페이지 제목 첫머리에 “'+d.area+'”를 넣으세요.',
+        '수정이 반영됐는지 다른 휴대전화로 “'+d.name+'”을 다시 검색해 확인하세요.'
+      ]
     },
     {
       id:'area',
@@ -306,7 +318,12 @@ function buildItems(d){
       reason:nameHasArea?'교회 이름에 동네 이름이 들어 있습니다.':'교회 이름에 동네 이름이 없습니다.',
       praise:'교회 이름에 동네 이름이 들어 있어 같은 이름의 교회와 구분됩니다.',
       problem:'교회 이름만으로는 같은 이름의 교회와 구분이 어렵습니다.',
-      fix:'동네 이름을 함께 쓰세요. 홈페이지 제목과 첫 문장에 “'+d.area+'”를 넣으세요.'
+      steps:[
+        '홈페이지 제목 첫머리에 “'+d.area+'”를 넣으세요.',
+        '홈페이지 첫 문장에도 “'+d.area+'”를 넣으세요.',
+        '지도 정보의 이름도 홈페이지 제목과 똑같이 맞추세요.',
+        '“'+d.area+' 교회”로 검색해 우리 교회가 나오는지 확인하세요.'
+      ]
     },
     {
       id:'ai',
@@ -317,7 +334,12 @@ function buildItems(d){
       reason:homeUrl?'홈페이지 주소가 있습니다.':'홈페이지 주소를 적지 않으셨습니다.',
       praise:'홈페이지가 있어 AI가 교회 이름, 동네, 예배 시간을 참고할 수 있습니다.',
       problem:'홈페이지가 없어 AI가 우리 교회를 알기 어렵습니다.',
-      fix:'홈페이지와 지도 정보를 만드세요. 교회 이름, 동네, 예배 시간을 똑같이 적으세요.'
+      steps:[
+        '홈페이지를 만드세요. 없으면 지도 정보부터 만드세요.',
+        '홈페이지에 교회 이름 “'+d.name+'”, 동네 “'+d.area+'”, 예배 시간을 똑같이 적으세요.',
+        '지도 정보와 홈페이지 정보가 서로 같은지 확인하세요.',
+        'AI에 “'+d.area+' 근처 교회 추천해줘”라고 물어보고 우리 교회가 나오는지 확인하세요.'
+      ]
     },
     {
       id:'home',
@@ -328,7 +350,12 @@ function buildItems(d){
       reason:d.time?'예배 시간을 적어주셨습니다.':'예배 시간을 적지 않으셨습니다.',
       praise:'예배 시간을 알려주셨습니다. 첫 화면 맨 위에 교회 이름, 동네, 예배 시간을 함께 넣으면 처음 오는 분이 언제 가야 할지 바로 알 수 있습니다.',
       problem:'예배 시간이 없어 처음 오는 분은 언제 가야 할지 모릅니다.',
-      fix:'예배 시간을 정하고 첫 화면 맨 위에 적으세요. 교회 이름, 동네와 함께 보여야 합니다.'
+      steps:[
+        '예배 시간을 정하세요.',
+        '첫 화면 맨 위에 교회 이름 “'+d.name+'”, 동네 “'+d.area+'”, 예배 시간을 함께 적으세요.',
+        '스크롤하지 않고 보이는지 휴대전화로 확인하세요.',
+        '전화번호와 지도 링크도 첫 화면에서 바로 누를 수 있게 하세요.'
+      ]
     }
   ];
 }
@@ -371,12 +398,12 @@ function renderReport(){
     q.textContent='“'+it.query+'”';
     card.appendChild(q);
 
-    // (b) 입력값만으로 직접 판단한 결과 — 화면을 떠나지 않습니다.
+    // (b) 적어주신 내용만으로 직접 판단한 결과 — 화면을 떠나지 않습니다.
     const rbox=document.createElement('div');
     rbox.className='result-box';
     const rcap=document.createElement('p');
     rcap.className='cap';
-    rcap.textContent='진단 결과';
+    rcap.textContent='확인 결과';
     rbox.appendChild(rcap);
     const rstatus=document.createElement('p');
     rstatus.className='result-status';
@@ -407,9 +434,15 @@ function renderReport(){
       const fix=document.createElement('div');
       fix.className='fix';
       const fb=document.createElement('b');
-      fb.textContent='해결 방법. ';
+      fb.textContent='이렇게 하세요.';
       fix.appendChild(fb);
-      fix.appendChild(document.createTextNode(it.fix));
+      const ol=document.createElement('ol');
+      it.steps.forEach(s=>{
+        const li=document.createElement('li');
+        li.textContent=s;
+        ol.appendChild(li);
+      });
+      fix.appendChild(ol);
       card.appendChild(fix);
     }
 
@@ -449,7 +482,7 @@ document.getElementById('restart').addEventListener('click',()=>{
 });
 document.getElementById('copyResult').addEventListener('click',function(){
   const d=getInputs();
-  const lines=['우리 교회는 검색에서 보이나요? — 검색 진단 결과'];
+  const lines=['우리 교회는 검색에서 보이나요? — 확인 결과'];
   lines.push('교회 이름: '+d.name);
   lines.push('동네: '+d.area);
   if(d.time) lines.push('예배 시간: '+d.time);
@@ -460,10 +493,14 @@ document.getElementById('copyResult').addEventListener('click',function(){
     lines.push('검색어: '+it.query);
     lines.push('결과: '+it.verdict);
     if(it.good) lines.push('잘된 점: '+it.praise);
-    else { lines.push('문제: '+it.problem); lines.push('해결 방법: '+it.fix); }
+    else {
+      lines.push('문제: '+it.problem);
+      lines.push('이렇게 하세요:');
+      it.steps.forEach((s,i)=>lines.push((i+1)+'. '+s));
+    }
     lines.push('');
   });
-  lines.push('이 빈칸을 채우는 방법이 책에 있습니다.');
+  lines.push('더 많은 방법은 책에 있습니다.');
   lines.push('『교회 디지털 AI: 기술은 교회를 어떻게 바꿨을까』 김택환 지음 · 샘솟는기쁨 · 352쪽');
   lines.push('알라딘: https://www.aladin.co.kr/shop/wproduct.aspx?ItemId=407828983');
   lines.push('교보문고: https://product.kyobobook.co.kr/detail/S000222043750');
