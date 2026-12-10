@@ -161,6 +161,9 @@ function parseAiOverview(data) {
       if (churches.indexOf(n) === -1) churches.push(n);
     }
   }
+  // 교단 이름만으로는 특정 교회가 아니어서 추천 목록에서 뺍니다.
+  const generic = ['예수교대한성결교회', '기독교대한성결교회', '감리교회', '성결교회', '장로교회', '침례교회', '순복음교회', '오순절교회'];
+  churches = churches.filter(function (n) { return generic.indexOf(n) === -1; });
   if (!churches.length) return null;
   return { text: text, churches: churches };
 }
