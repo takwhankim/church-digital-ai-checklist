@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>우리 교회는 검색에서 보이나요? — 교회 디지털 AI · 무료 점검표</title>
+<meta name="description" content="처음 교회를 찾는 분은 예배당 문보다 검색 화면을 먼저 만납니다. 15분, 12개 항목으로 우리 교회의 빈칸을 확인해 보세요.">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;color:#1f2937;background:#f8fafc;line-height:1.6}
+header{background:#0f3d2e;color:#fff;padding:40px 20px 32px;text-align:center}
+header .kicker{font-size:13px;letter-spacing:.12em;opacity:.85}
+header h1{font-size:30px;line-height:1.25;margin:12px 0 8px}
+header p{max-width:620px;margin:0 auto;font-size:16px;opacity:.95}
+main{max-width:720px;margin:0 auto;padding:24px 16px 48px}
+.card{background:#fff;border:1px solid #e5e7eb;border-radius:16px;padding:20px;margin:16px 0}
+.score{position:sticky;top:12px;z-index:10;background:#0f3d2e;color:#fff;border-radius:14px;padding:16px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.score strong{font-size:28px}
+.score .result{font-size:14px;opacity:.95;text-align:right}
+h2{font-size:20px;margin:0 0 8px}
+h2 span{color:#0f766e}
+label.item{display:flex;gap:12px;align-items:flex-start;padding:14px 0;border-top:1px solid #f1f5f9;cursor:pointer}
+label.item:first-of-type{border-top:none}
+label.item input{width:22px;height:22px;margin-top:3px;accent-color:#0f766e;flex-shrink:0}
+label.item .t{font-weight:700}
+label.item .d{font-size:14px;color:#475569}
+.note{font-size:14px;color:#475569}
+ol,ul{padding-left:20px}
+.prompt{background:#f0fdfa;border:1px solid #ccfbf1;border-radius:12px;padding:14px;margin:12px 0}
+.prompt code{white-space:pre-wrap;font-family:inherit}
+input[type=text],input[type=date]{width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:8px;font-size:15px;margin:6px 0}
+footer{text-align:center;color:#64748b;font-size:13px;padding:24px 16px}
+a{color:#0f766e}
+button.copy{border:1px solid #0f766e;background:#fff;color:#0f766e;border-radius:8px;padding:6px 10px;cursor:pointer}
+</style>
+</head>
+<body>
+<header>
+<div class="kicker">교회 디지털 AI · 무료 점검표</div>
+<h1>우리 교회는 검색에서 보이나요?</h1>
+<p>처음 교회를 찾는 분은 예배당 문보다 검색 화면을 먼저 만납니다. 휴대전화를 들고 15분만 따라 해 보세요. 발견되고, 신뢰받고, 연결되는 세 단계에서 우리 교회의 빈칸이 보입니다.</p>
+<p style="margin-top:12px;font-size:14px">15분 · 12개 항목 · 휴대전화 하나로 충분합니다. 되는 것에는 표시만 하세요.</p>
+</header>
+<main>
+<div class="score" aria-live="polite">
+<div>표시한 항목 <strong><span id="count">0</span> / 12</strong></div>
+<div class="result" id="result">아직 표시한 항목이 없습니다.</div>
+</div>
+
+<section class="card">
+<h2><span>01</span> 발견되기 — 검색에서 만날 수 있나요?</h2>
+<label class="item"><input type="checkbox"><span><span class="t">지역 검색에 교회가 나옵니다.</span><br><span class="d">네이버·구글 지도에서 교회 이름, 주소, 전화번호가 정확합니다.</span></span></label>
+<label class="item"><input type="checkbox"><span><span class="t">제목이 검색하는 말과 닮았습니다.</span><br><span class="d">“○○동 교회”, “○○ 지역 새가족”처럼 실제 표현을 씁니다.</span></span></label>
+<label class="item"><input type="checkbox"><span><span class="t">홈페이지 첫 화면에 핵심 정보가 있습니다.</span><br><span class="d">교회 이름, 지역, 예배 시간이 스크롤 없이 보입니다.</span></span></label>
+<label class="item"><input type="checkbox"><span><span class="t">AI 답변에서도 교회가 언급됩니다.</span><br><span class="d">“○○ 근처 교회 추천해줘”라고 물어보고 답을 확인합니다.</span></span></label>
+</section>
+
+<section class="card">
+<h2><span>02</span> 신뢰하기 — 정보가 살아 있나요?</h2>
+<label class="item"><input type="checkbox"><span><span class="t">예배·모임 시간이 최신입니다.</span><br><span class="d">홈페이지, 지도, 소셜미디어의 시간이 서로 같습니다.</span></span></label>
+<label class="item"><input type="checkbox"><span><span class="t">사진이 실제 공동체를 보여줍니다.</span><br><span class="d">건물만이 아니라 예배와 모임의 분위기가 보입니다.</span></span></label>
+<label class="item"><input type="checkbox"><span><span class="t">최근 소식이 올라와 있습니다.</span><br><span class="d">한 달 안에 설교, 행사, 공동체 소식이 한 번은 게시됐습니다.</span></span></label>
+<label class="item"><input type="checkbox"><span><span class="t">담당자와 연락 방법이 분명합니다.</span><br><span class="d">문의 전화나 메시지 창구가 실제로 답을 줍니다.</span></span></label>
+</section>
+
+<section class="card">
+<h2><span>03</span> 연결되기 — 다음 걸음이 쉬운가요?</h2>
+<label class="item"><input type="checkbox"><span><span class="t">찾아오는 길이 한 번에 열립니다.</span><br><span class="d">지도 링크, 주차, 대중교통 안내가 함께 있습니다.</span></span></label>
+<label class="item"><input type="checkbox"><span><span class="t">부담 없는 첫 참여가 있습니다.</span><br><span class="d">예배 외에 둘러보기, 상담, 모임 참관이 가능합니다.</span></span></label>
+<label class="item"><input type="checkbox"><span><span class="t">처음 방문 안내가 따로 있습니다.</span><br><span class="d">어디로 가서 누구를 만나면 되는지 적혀 있습니다.</span></span></label>
+<label class="item"><input type="checkbox"><span><span class="t">모바일에서 버튼이 잘 눌립니다.</span><br><span class="d">전화, 지도, 문의 버튼이 작거나 가려지지 않습니다.</span></span></label>
+</section>
+
+<section class="card">
+<h2>표시가 몇 개인가요?</h2>
+<ul>
+<li><strong>10개 이상</strong>이면 기본기가 좋습니다.</li>
+<li><strong>6–9개</strong>면 빈칸 중 가장 앞 단계 하나를 고치세요.</li>
+<li><strong>5개 이하</strong>면 지도 정보와 예배 시간부터 이번 주에 고쳐 보세요.</li>
+</ul>
+<p class="note">점검 뒤 가장 앞 단계부터, 1가지만 수정하세요.</p>
+</section>
+
+<section class="card">
+<h2>전부 고치지 마세요. 하나만 먼저 고치세요.</h2>
+<p class="note">점검표에서 표시하지 못한 항목 중 가장 앞 단계의 것을 고르세요. 발견되지 않으면 좋은 콘텐츠도, 따뜻한 안내도 닿지 않습니다.</p>
+<ol>
+<li><strong>1일차 · 고르기</strong><br>빈칸 하나를 정하고 담당자와 완료 날짜를 적습니다. 작게 잡으세요.</li>
+<li><strong>2–3일차 · 고치기</strong><br>홈페이지·지도·소셜미디어 중 해당 정보를 같은 내용으로 맞춥니다. “지도 정보 수정”처럼 작게 잡으세요.</li>
+<li><strong>7일차 · 확인하기</strong><br>다른 휴대전화로 다시 검색해 처음 보는 분의 눈으로 확인합니다.</li>
+</ol>
+<h3>AI 바로 쓰는 프롬프트 2개</h3>
+<p class="note">초안은 AI, 판단은 사람입니다.</p>
+<div class="prompt">
+<strong>1. 홈페이지 첫 문장 다듬기</strong><br>
+<code>“우리 교회는 [지역]에 있고, [예배 시간]에 모입니다. 처음 방문하는 분이 안심하고 찾아올 수 있도록 첫 화면 문장을 세 가지 버전으로 써 주세요. 과장된 표현은 빼고, 사실 정보만 사용해 주세요.”</code><br>
+<button class="copy" onclick="navigator.clipboard.writeText(this.previousElementSibling.innerText)">복사하기</button>
+</div>
+<div class="prompt">
+<strong>2. 새가족 자주 묻는 질문 만들기</strong><br>
+<code>“처음 교회에 오는 분이 궁금해할 질문 열 가지를 뽑아 주세요. 각 질문에 우리 교회가 직접 답을 채울 수 있도록 빈칸을 남겨 주세요. 신앙을 강요하는 표현은 피해 주세요.”</code><br>
+<button class="copy" onclick="navigator.clipboard.writeText(this.previousElementSibling.innerText)">복사하기</button>
+</div>
+<p class="note"><strong>꼭 지키세요.</strong> 교인 명단, 연락처, 상담 내용은 AI에 넣지 않습니다. 예배 시간과 주소 같은 사실은 게시 전에 사람이 다시 확인합니다.</p>
+<h3>이번 주에 고칠 한 가지</h3>
+<label>고칠 항목<input type="text" placeholder="예: 지도 정보 수정"></label>
+<label>담당자<input type="text" placeholder="담당자 이름"></label>
+<label>완료 날짜<input type="date"></label>
+</section>
+
+<section class="card">
+<h2>『교회 디지털 AI』</h2>
+<p>인쇄술에서 AI 에이전트까지, 교회 기술과 교회의 만남을 읽다. 디지털 홈페이지와 지역 검색, 생성형 AI 검색(GEO), AI 리터러시와 윤리까지. 디지털 사역의 AI 기본기와 분별을 한 권에 담았습니다.</p>
+<p><strong>『교회 디지털 AI』 김택환 지음 · 샘솟는기쁨 · 352쪽 · 정가 26,000원</strong></p>
+<p class="note">이 점검표는 자유롭게 공유하셔도 좋습니다.</p>
+</section>
+</main>
+<footer>교회 디지털 AI · 무료 점검표</footer>
+<script>
+const boxes=document.querySelectorAll('input[type=checkbox]');
+const countEl=document.getElementById('count');
+const resultEl=document.getElementById('result');
+function update(){
+  const n=[...boxes].filter(b=>b.checked).length;
+  countEl.textContent=n;
+  if(n===0) resultEl.textContent='아직 표시한 항목이 없습니다.';
+  else if(n>=10) resultEl.textContent='10개 이상이면 기본기가 좋습니다.';
+  else if(n>=6) resultEl.textContent='6–9개면 빈칸 중 가장 앞 단계 하나를 고치세요.';
+  else resultEl.textContent='5개 이하면 지도 정보와 예배 시간부터 이번 주에 고쳐 보세요.';
+}
+boxes.forEach(b=>b.addEventListener('change',update));
+update();
+</script>
+</body>
+</html>
