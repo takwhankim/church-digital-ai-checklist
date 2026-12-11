@@ -176,7 +176,7 @@ async function geminiSearch(q) {
   if (!gkey) return { ok: false, configured: false };
   const prompt = '다음 질문에 답해줘. 교회 이름만 번호 순서대로 알려줘.\n' + q;
   try {
-    const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent', {
+    const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'x-goog-api-key': gkey },
       body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
