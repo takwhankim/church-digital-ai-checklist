@@ -115,6 +115,8 @@ h2{
   margin:0 0 12px;
 }
 .card .cap{font-size:13px;font-weight:700;color:var(--blue);margin:0 0 2px}
+.card .cap .verdict-icon{display:inline-block;width:16px;height:16px;vertical-align:-3px;margin-right:6px}
+.card .cap .verdict-icon svg{width:16px;height:16px;display:block}
 .card .query{
   font-size:16.5px;font-weight:700;line-height:1.7;
   margin:0 0 12px;
@@ -280,6 +282,10 @@ const inTime=document.getElementById('inTime');
 const formError=document.getElementById('formError');
 const summaryEl=document.getElementById('summary');
 const cardsEl=document.getElementById('cards');
+
+// 네이버·구글 아이콘 (웹에서 가져온 브랜드 SVG를 페이지 안에 넣었습니다)
+const ICON_NAVER='<svg fill="#03C75A" role="img" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><title>Naver</title><path d="M16.273 12.845 7.376 0H0v24h7.726V11.156L16.624 24H24V0h-7.727v12.845Z"/></svg>';
+const ICON_GOOGLE='<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><title>Google</title><path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z"/><path fill="#FBBC05" d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.98-3.09z"/><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09C6.22 6.86 8.87 4.75 12 4.75z"/></svg>';
 
 function showStep(n){
   steps.forEach(s=>s.classList.toggle('active', s.dataset.step===String(n)));
@@ -715,6 +721,8 @@ function buildItems(d){
       queryLabel:'검색어',
       kind:'api',
       live:mapLive,
+      verdictCap:'네이버 확인결과',
+      verdictIcon:ICON_NAVER,
       good:mapGood,
       verdict:mapVerdict,
       reason:mapReason,
@@ -735,6 +743,8 @@ function buildItems(d){
       queryLabel:'검색어',
       kind:'api',
       live:areaLive,
+      verdictCap:'구글 확인결과',
+      verdictIcon:ICON_GOOGLE,
       good:areaGood,
       verdict:areaVerdict,
       reason:areaReason,
@@ -910,7 +920,13 @@ function renderReport(){
             fbox.className='result-box';
             const fcap=document.createElement('p');
             fcap.className='cap';
-            fcap.textContent='확인 결과';
+            if(it.verdictIcon){
+              const ficon=document.createElement('span');
+              ficon.className='verdict-icon';
+              ficon.innerHTML=it.verdictIcon;
+              fcap.appendChild(ficon);
+            }
+            fcap.appendChild(document.createTextNode(it.verdictCap||'확인 결과'));
             fbox.appendChild(fcap);
             const fstatus=document.createElement('p');
             fstatus.className='result-status';
@@ -1038,7 +1054,13 @@ function renderReport(){
       rbox.className='result-box';
       const rcap=document.createElement('p');
       rcap.className='cap';
-      rcap.textContent=it.verdictCap||'확인 결과';
+      if(it.verdictIcon){
+        const vicon=document.createElement('span');
+        vicon.className='verdict-icon';
+        vicon.innerHTML=it.verdictIcon;
+        rcap.appendChild(vicon);
+      }
+      rcap.appendChild(document.createTextNode(it.verdictCap||'확인 결과'));
       rbox.appendChild(rcap);
       const rstatus=document.createElement('p');
       rstatus.className='result-status';
