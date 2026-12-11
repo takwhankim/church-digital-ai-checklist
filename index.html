@@ -1497,6 +1497,12 @@ function saveRecent(d){
     localStorage.setItem('churchCheckRecent', JSON.stringify(arr));
   }catch(e){}
 }
+function removeRecent(name, area){
+  try{
+    const arr=loadRecent().filter(function(x){ return !(x.name===name && x.area===area); });
+    localStorage.setItem('churchCheckRecent', JSON.stringify(arr));
+  }catch(e){}
+}
 function renderRecent(){
   const wrap=document.getElementById('recentWrap');
   const list=document.getElementById('recentList');
@@ -1506,9 +1512,11 @@ function renderRecent(){
   if(!arr.length){ wrap.style.display='none'; return; }
   wrap.style.display='block';
   arr.forEach(function(x){
+    const row=document.createElement('div');
+    row.style.cssText='display:flex;gap:8px;align-items:stretch';
     const b=document.createElement('button');
     b.type='button';
-    b.style.cssText='text-align:left;padding:12px 14px;border:1px solid var(--line);border-radius:8px;background:#fff;font:500 15px/1.5 Pretendard,system-ui,sans-serif;cursor:pointer';
+    b.style.cssText='flex:1;text-align:left;padding:12px 14px;border:1px solid var(--line);border-radius:8px;background:#fff;font:500 15px/1.5 Pretendard,system-ui,sans-serif;cursor:pointer';
     b.textContent=x.name+' · '+x.area;
     b.addEventListener('click',function(){
       inName.value=x.name;
@@ -1517,7 +1525,18 @@ function renderRecent(){
       formError.classList.remove('show');
       goResult();
     });
-    list.appendChild(b);
+    const del=document.createElement('button');
+    del.type='button';
+    del.setAttribute('aria-label', x.name+' 기록 지우기');
+    del.style.cssText='flex:0 0 auto;width:44px;border:1px solid var(--line);border-radius:8px;background:#fff;font-size:18px;color:var(--muted);cursor:pointer';
+    del.textContent='×';
+    del.addEventListener('click',function(){
+      removeRecent(x.name, x.area);
+      renderRecent();
+    });
+    row.appendChild(b);
+    row.appendChild(del);
+    list.appendChild(row);
   });
 }
 
