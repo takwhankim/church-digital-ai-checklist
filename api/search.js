@@ -181,7 +181,12 @@ async function geminiSearch(q) {
       headers: { 'Content-Type': 'application/json', 'x-goog-api-key': gkey },
       body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
     });
-    if (!r.ok) return { ok: false, error: 'gemini error', status: r.status };
+    if (!r.ok) {
+      let detail = '';
+      try { detail = (await r.text()).slice(0, 300); } catch (e) {}
+      console.error('gemini error', r.status, detail);
+      return { ok: false, error: 'gemini error', status: r.status, detail: detail };
+    }
     const data = await r.json();
     const parts = data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts;
     const text = Array.isArray(parts) ? parts.map(function (p) { return p.text || ''; }).join('\n').trim() : '';
@@ -289,7 +294,7 @@ module.exports = async (req, res) => {
       return res.status(200).json({ configured: false });
     }
     if (!result.ok) {
-      return res.status(200).json({ configured: true, ok: false, error: result.error || 'fetch failed' });
+      return res.status(200).json({ configured: true, ok: false, error: result.error || 'fetch failed', status: result.status || null, detail: result.detail || null });
     }
     return res.status(200).json(Object.assign({ configured: true }, result));
   }
