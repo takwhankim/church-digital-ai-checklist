@@ -176,11 +176,19 @@ async function geminiSearch(q) {
   if (!gkey) return { ok: false, configured: false };
   const prompt = '다음 질문에 답해줘. 교회 이름만 번호 순서대로 알려줘.\n' + q;
   try {
-    const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': gkey },
-      body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
-    });
+    const ctrl = new AbortController();
+    const timer = setTimeout(function () { ctrl.abort(); }, 8000);
+    let r;
+    try {
+      r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': gkey },
+        body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { maxOutputTokens: 200, temperature: 0.2 } }),
+        signal: ctrl.signal
+      });
+    } finally {
+      clearTimeout(timer);
+    }
     if (!r.ok) {
       let detail = '';
       try { detail = (await r.text()).slice(0, 300); } catch (e) {}
