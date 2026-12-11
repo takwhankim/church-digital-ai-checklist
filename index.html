@@ -10,8 +10,8 @@
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://church-digital-ai-checklist.vercel.app/">
 <meta property="og:image" content="https://church-digital-ai-checklist.vercel.app/thumbnail.jpg">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="675">
+<meta property="og:image:width" content="1000">
+<meta property="og:image:height" content="563">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://church-digital-ai-checklist.vercel.app/thumbnail.jpg">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
@@ -481,6 +481,19 @@ function homeDetailSteps(d){
      b:'전화번호를 누르면 바로 전화가 걸리고, 지도 링크를 누르면 바로 지도가 열리게 하세요. 처음 오는 분이 전화번호를 외워서 걸거나 주소를 복사해서 붙여넣어야 하면 찾아오기 어렵습니다.'}
   ];
 }
+// 양문교회 홈페이지(확인됨): 예배 시간은 히어로 배너에 이미 나옵니다. 없는 것은 첫 화면의 동네 이름입니다.
+function homeDetailStepsYangmoon(d){
+  return [
+    {h:'첫 화면 맨 위에 동네 이름을 적으세요.',
+     b:'히어로 배너나 첫 화면 맨 위에 "의왕시 포일동"처럼 동네 이름을 적으세요. 지금은 예배 시간은 보이지만 동네 이름이 없어서, 처음 오는 분은 교회가 어느 동네에 있는지 첫 화면만 보고 알 수 없습니다. 주소는 아래 푸터에만 있어 스크롤해야 보입니다.'},
+    {h:'주소도 첫 화면에서 바로 보이게 하세요.',
+     b:'푸터에만 있는 주소(경기 의왕시 흥안대로434번길 77)를 첫 화면 상단이나 히어로 배너 아래에도 적으세요. 스크롤하지 않고도 주소를 확인할 수 있어야 처음 오는 분이 찾아오기 쉽습니다.'},
+    {h:'예배 시간을 글자로도 적으세요.',
+     b:'예배 시간이 지금은 히어로 배너 이미지 안에만 있습니다. 이미지 속 글자는 구글 검색과 AI가 읽지 못합니다. 예배 시간을 글자로도 적어두면 검색과 AI가 우리 교회를 더 잘 소개합니다. 배너 아래에 "주일예배 1부 9:00, 2부 11:00, 3부 14:00"처럼 글자로 적으세요.'},
+    {h:'스크롤하지 않고 보이는지 휴대전화로 확인하세요.',
+     b:'휴대전화로 홈페이지를 열고, 스크롤하지 않은 상태에서 교회 이름, 동네 이름, 예배 시간이 모두 보이는지 확인하세요. 동네 이름이 보이지 않으면 첫 화면 맨 위로 올리세요.'}
+  ];
+}
 
 function buildItems(d){
   const mapQ=d.name;
@@ -811,8 +824,11 @@ function buildItems(d){
   ];
 
   // 홈페이지 첫 화면: 양문교회이면 실제 홈페이지 첫 화면을 확인한 결과로 판단합니다.
-  // 양문교회 홈페이지(yangmoon.org) 첫 화면에는 교회 이름과 주일 설교 동영상은 보이지만,
-  // 예배 시간과 동네 이름은 보이지 않습니다. 다른 교회이면 예배 시간을 기준으로만 판단합니다.
+  // 2026-12-11 화면 확인: 양문교회 홈페이지 첫 화면 히어로 배너 이미지 안에 예배 시간이
+  // 나옵니다(주일 1부 9:00, 2부 11:00, 3부 14:00, 수요, 금요, 새벽). 교회 이름도 보입니다.
+  // 동네 이름과 주소는 첫 화면에 없고 아래 푸터에만 있습니다(경기 의왕시 흥안대로434번길 77).
+  // 예배 시간이 이미지 안에만 있어 글자로는 추출되지 않았던 것이 이전 오판의 원인입니다.
+  // 다른 교회이면 예배 시간을 기준으로만 판단합니다.
   let homeNote='홈페이지 첫 화면을 직접 확인하지 못했습니다.';
   let homeVerdictCap='확인 결과';
   let homeGood=!!d.time;
@@ -820,12 +836,12 @@ function buildItems(d){
   let homeReason=d.time?'첫 화면 맨 위에 교회 이름, 동네, 예배 시간을 함께 적으면 처음 오는 분이 언제 가야 할지 바로 알 수 있습니다.':'예배 시간을 적지 않으셨습니다. 예배 시간을 정한 뒤 첫 화면 맨 위에 적으세요.';
   let homeProblem='예배 시간이 없어 처음 오는 분은 언제 가야 할지 모릅니다.';
   if(d.name==='양문교회'){
-    homeNote='양문교회 홈페이지(yangmoon.org) 첫 화면입니다. 교회 이름은 보이지만, 예배 시간과 동네 이름은 보이지 않습니다. 설교 동영상이 나옵니다.';
+    homeNote='양문교회 홈페이지(yangmoon.org) 첫 화면입니다. 히어로 배너에 예배 시간이 나옵니다. 동네 이름과 주소는 첫 화면에 없고 아래 푸터에만 있습니다.';
     homeVerdictCap='확인 결과';
     homeGood=false;
-    homeVerdict='첫 화면에 예배 시간이 없어 처음 오는 분은 언제 가야 할지 모릅니다';
-    homeReason='홈페이지 첫 화면에 예배 시간과 동네 이름이 없습니다. 교회 이름과 주일 설교 동영상만 나옵니다.';
-    homeProblem='첫 화면에 예배 시간이 없어 처음 오는 분은 언제 가야 할지 모릅니다.';
+    homeVerdict='예배 시간은 첫 화면에 보이지만, 동네 이름은 바로 보이지 않습니다';
+    homeReason='홈페이지 첫 화면 히어로 배너에 예배 시간이 나옵니다. 주일예배 1부 9:00, 2부 11:00, 3부 14:00, 수요예배, 금요기도회, 새벽예배 시간까지 보입니다. 하지만 동네 이름과 주소는 첫 화면에 없고 아래 푸터에만 있어 스크롤해야 보입니다.';
+    homeProblem='첫 화면에 동네 이름이 없어 처음 오는 분은 교회가 어느 동네에 있는지 바로 알 수 없습니다.';
   }
 
   return [
@@ -908,13 +924,18 @@ function buildItems(d){
       reason:homeReason,
       praise:'첫 화면 맨 위에 교회 이름, 동네, 예배 시간을 함께 넣으면 처음 오는 분이 언제 가야 할지 바로 알 수 있습니다.',
       problem:homeProblem,
-      steps:[
+      steps: d.name==='양문교회' ? [
+        '첫 화면 맨 위에 동네 이름을 적으세요.',
+        '주소도 첫 화면에서 바로 보이게 하세요.',
+        '예배 시간을 글자로도 적으세요.',
+        '스크롤하지 않고 보이는지 휴대전화로 확인하세요.'
+      ] : [
         '예배 시간을 정하세요.',
         '첫 화면 맨 위에 교회 이름 “'+d.name+'”, 동네 “'+d.area+'”, 예배 시간을 함께 적으세요.',
         '스크롤하지 않고 보이는지 휴대전화로 확인하세요.',
         '전화번호와 지도 링크도 첫 화면에서 바로 누를 수 있게 하세요.'
       ],
-      stepsDetail:homeDetailSteps(d)
+      stepsDetail: d.name==='양문교회' ? homeDetailStepsYangmoon(d) : homeDetailSteps(d)
     }
   ];
 }
