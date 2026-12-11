@@ -119,6 +119,8 @@ h2{
 .card .cap .verdict-icon svg{width:16px;height:16px;display:block}
 #resultTitle .title-icon{display:inline-block;width:24px;height:24px;vertical-align:-4px;margin-right:8px}
 #resultTitle .title-icon svg{width:24px;height:24px;display:block}
+.sec-h .svc-icon{display:inline-block;width:16px;height:16px;vertical-align:-3px;margin-right:6px}
+.sec-h .svc-icon svg{width:16px;height:16px;display:block}
 .card .query{
   font-size:16.5px;font-weight:700;line-height:1.7;
   margin:0 0 12px;
@@ -288,6 +290,7 @@ const cardsEl=document.getElementById('cards');
 // 네이버·구글 아이콘 (웹에서 가져온 브랜드 SVG를 페이지 안에 넣었습니다)
 const ICON_NAVER='<svg fill="#03C75A" role="img" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><title>Naver</title><path d="M16.273 12.845 7.376 0H0v24h7.726V11.156L16.624 24H24V0h-7.727v12.845Z"/></svg>';
 const ICON_GOOGLE='<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><title>Google</title><path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z"/><path fill="#FBBC05" d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.98-3.09z"/><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09C6.22 6.86 8.87 4.75 12 4.75z"/></svg>';
+const ICON_GEMINI='<svg fill="#8E75B2" role="img" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><title>Google Gemini</title><path d="M11.04 19.32Q12 21.51 12 24q0-2.49.93-4.68.96-2.19 2.58-3.81t3.81-2.55Q21.51 12 24 12q-2.49 0-4.68-.93a12.3 12.3 0 0 1-3.81-2.58 12.3 12.3 0 0 1-2.58-3.81Q12 2.49 12 0q0 2.49-.96 4.68-.93 2.19-2.55 3.81a12.3 12.3 0 0 1-3.81 2.58Q2.49 12 0 12q2.49 0 4.68.96 2.19.93 3.81 2.55t2.55 3.81"/></svg>';
 
 function showStep(n){
   steps.forEach(s=>s.classList.toggle('active', s.dataset.step===String(n)));
@@ -596,6 +599,13 @@ function buildItems(d){
   // AI가 추천한 교회 목록에 우리 교회가 있는지 확인합니다.
   // AI 개요를 가져오지 못하면 홈페이지가 있는지 여부로만 판단합니다.
   const aiLive=liveResults.ai;
+  const geminiLive=liveResults.gemini;
+  let geminiChurches=[];
+  let geminiFound=false;
+  if(geminiLive && geminiLive.state==='ok' && Array.isArray(geminiLive.churches)){
+    geminiChurches=geminiLive.churches;
+    geminiFound=geminiChurches.some(function(c){ return c.indexOf(d.name)!==-1 || d.name.indexOf(c)!==-1; });
+  }
   let aiNote='';
   let aiVerdictCap='확인 결과';
   let aiGood=null;
@@ -682,6 +692,19 @@ function buildItems(d){
     aiProblem='홈페이지가 없어 AI가 우리 교회를 알기 어렵습니다.';
   }
 
+  // 제미나이 답도 함께 봅니다. 구글 AI 개요와 제미나이 중 한 곳이라도 우리 교회를 추천하면 찾은 것입니다.
+  if(geminiLive && geminiLive.state==='ok' && geminiChurches.length){
+    if(!aiGood && geminiFound){
+      aiGood=true;
+      aiVerdict='제미나이가 추천한 교회에 우리 교회가 있습니다';
+      aiReason='제미나이가 “'+d.area+' 근처 교회 추천해줘”에 답한 교회 '+geminiChurches.length+'곳은 '+geminiChurches.join(', ')+' 순으로 나옵니다. 우리 교회가 나옵니다.';
+      aiProblem='';
+      aiPraise='제미나이가 추천한 교회에 우리 교회가 나옵니다.';
+    } else if(!aiGood && !geminiFound){
+      aiReason+=' 제미나이가 답한 교회는 '+geminiChurches.join(', ')+'입니다.';
+    }
+  }
+
   // 홈페이지가 있으면 있는 홈페이지를 고치는 방법부터, 없으면 만드는 것부터 알려줍니다.
   // 검색 결과에 홈페이지가 나오면 있는 것으로 봅니다. 양문교회는 검색 결과에 홈페이지가 나옵니다.
   const aiHasHome=!!homeUrl || d.name==='양문교회';
@@ -765,6 +788,8 @@ function buildItems(d){
       queryLabel:'검색어',
       kind:aiKind,
       live:aiLiveCard,
+      gemini:geminiLive,
+      geminiIcon:ICON_GEMINI,
       note:aiNote,
       verdictCap:aiVerdictCap,
       good:aiGood,
@@ -1053,6 +1078,31 @@ function renderReport(){
           aiTextEl.textContent=live.text;
           card.appendChild(aiTextEl);
         }
+        // 제미나이 답은 따로 보여줍니다. 아이콘과 함께 교회 목록을 나열합니다.
+        if(it.id==='ai' && it.gemini && it.gemini.state==='ok' && it.gemini.churches && it.gemini.churches.length){
+          const gsh=document.createElement('p');
+          gsh.className='sec-h';
+          if(it.geminiIcon){
+            const gicon=document.createElement('span');
+            gicon.className='svc-icon';
+            gicon.innerHTML=it.geminiIcon;
+            gsh.appendChild(gicon);
+          }
+          gsh.appendChild(document.createTextNode('제미나이가 추천한 교회'));
+          card.appendChild(gsh);
+          const glist=document.createElement('div');
+          glist.className='results';
+          it.gemini.churches.forEach(function(n,i){
+            const ri=document.createElement('div');
+            ri.className='result-item';
+            const rt=document.createElement('p');
+            rt.className='r-title';
+            rt.textContent=(i+1)+'. '+n;
+            ri.appendChild(rt);
+            glist.appendChild(ri);
+          });
+          card.appendChild(glist);
+        }
       }
     } else {
       const note=document.createElement('p');
@@ -1155,7 +1205,8 @@ function goResult(){
   liveResults={
     map:{state:'loading',items:[],total:0},
     area:{state:'loading',items:[],total:0},
-    ai:{state:'loading',items:[],total:0}
+    ai:{state:'loading',items:[],total:0},
+    gemini:{state:'loading',items:[],total:0}
   };
   resultPage=0;
   renderReport();
@@ -1173,6 +1224,11 @@ function goResult(){
   fetchSearch('ai', d.area+' 근처 교회 추천해줘').then(function(r){
     if(myToken!==reportToken) return;
     liveResults.ai=r;
+    renderReport();
+  });
+  fetchSearch('gemini', d.area+' 근처 교회 추천해줘').then(function(r){
+    if(myToken!==reportToken) return;
+    liveResults.gemini=r;
     renderReport();
   });
 }
