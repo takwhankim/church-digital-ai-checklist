@@ -2,6 +2,7 @@
 // 네이버 지도에서 찾기: 네이버 검색 페이지를 직접 가져옵니다. 키가 필요 없고 비용이 들지 않습니다.
 // 구글에서 찾기: SerpAPI로 가져옵니다. 키는 환경 변수 SERPAPI_API_KEY에서만 읽습니다.
 // AI에게 물어보기: SerpAPI 구글 AI 개요를 가져옵니다. 동네 근처 교회 추천에 AI가 답한 내용을 돌려줍니다.
+// 제미나이에게 물어보기: 구글 AI 스튜디오 제미나이 API로 가져옵니다. 키는 환경 변수 GEMINI_API_KEY에서만 읽습니다.
 // 키가 없으면 구글과 AI는 {configured:false}를 돌려줍니다. 키를 파일, 대화창, 로그에 적지 않습니다.
 
 function stripTags(s) {
@@ -168,6 +169,48 @@ function parseAiOverview(data) {
   return { text: text, churches: churches };
 }
 
+// 제미나이에게 동네 근처 교회를 물어봅니다. 키는 환경 변수 GEMINI_API_KEY에서만 읽습니다.
+// 답에서 교회 이름을 순서대로 뽑습니다.
+async function geminiSearch(q) {
+  const gkey = process.env.GEMINI_API_KEY;
+  if (!gkey) return { ok: false, configured: false };
+  const prompt = '다음 질문에 답해줘. 교회 이름만 번호 순서대로 알려줘.\n' + q;
+  try {
+    const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': gkey },
+      body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+    });
+    if (!r.ok) return { ok: false, error: 'gemini error', status: r.status };
+    const data = await r.json();
+    const parts = data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts;
+    const text = Array.isArray(parts) ? parts.map(function (p) { return p.text || ''; }).join('\n').trim() : '';
+    if (!text) return { ok: false, error: 'no answer' };
+    const generic = ['예수교대한성결교회', '기독교대한성결교회', '감리교회', '성결교회', '장로교회', '침례교회', '순복음교회', '오순절교회', '대형교회', '소형교회', '중형교회'];
+    const churches = [];
+    const re = /([가-힣]{2,20}교회)/g;
+    let m;
+    while ((m = re.exec(text)) !== null) {
+      const n = m[1];
+      if (n === '교회') continue;
+      if (generic.indexOf(n) !== -1) continue;
+      if (churches.indexOf(n) === -1) churches.push(n);
+    }
+    return {
+      ok: true,
+      kind: 'gemini',
+      engine: 'gemini',
+      query: q,
+      text: text.length > 1200 ? text.slice(0, 1200).trim() : text,
+      churches: churches,
+      items: churches.map(function (n) { return { title: n, address: '', description: '' }; }),
+      total: churches.length
+    };
+  } catch (e) {
+    return { ok: false, error: 'fetch failed' };
+  }
+}
+
 async function naverSearch(q, area) {
   const htmlText = await fetchNaverHtml(q);
   if (!htmlText) return { ok: false, error: 'fetch failed' };
@@ -239,6 +282,16 @@ module.exports = async (req, res) => {
       console.error('naver fetch failed');
       return res.status(200).json({ configured: true, ok: false, error: 'fetch failed' });
     }
+  }
+  if (kind === 'gemini') {
+    const result = await geminiSearch(q);
+    if (!result.ok && result.configured === false) {
+      return res.status(200).json({ configured: false });
+    }
+    if (!result.ok) {
+      return res.status(200).json({ configured: true, ok: false, error: result.error || 'fetch failed' });
+    }
+    return res.status(200).json(Object.assign({ configured: true }, result));
   }
   const key = process.env.SERPAPI_API_KEY;
   if (!key) {
