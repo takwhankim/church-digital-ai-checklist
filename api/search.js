@@ -276,6 +276,56 @@ async function naverSearch(q, area) {
   };
 }
 
+// 홈페이지 첫 화면을 직접 가져와서 확인합니다. 글자로 된 내용만 볼 수 있습니다.
+// 이미지 안에만 있는 글자(예: 히어로 배너 속 예배 시간)는 읽지 못합니다.
+async function homeCheck(rawUrl, name, area) {
+  let url = String(rawUrl || '').trim();
+  if (!url) return { ok: false, error: 'no url' };
+  if (!/^https?:\/\//i.test(url)) url = 'https://' + url;
+  let text = '';
+  try {
+    const ctrl = new AbortController();
+    const timer = setTimeout(function () { ctrl.abort(); }, 8000);
+    let r;
+    try {
+      r = await fetch(url, {
+        headers: {
+          'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36',
+          'Accept-Language': 'ko-KR,ko;q=0.9'
+        },
+        signal: ctrl.signal,
+        redirect: 'follow'
+      });
+    } finally {
+      clearTimeout(timer);
+    }
+    if (!r.ok) return { ok: false, error: 'http ' + r.status };
+    const html = await r.text();
+    // script/style을 빼고 태그를 지워 글자만 남깁니다.
+    const noScript = html.replace(/<script[\s\S]*?<\/script>/gi, ' ').replace(/<style[\s\S]*?<\/style>/gi, ' ');
+    text = decodeEntities(noScript.replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ').trim();
+  } catch (e) {
+    return { ok: false, error: 'fetch failed' };
+  }
+  if (!text) return { ok: false, error: 'no text' };
+  const hasName = name ? text.indexOf(name) !== -1 : false;
+  const hasArea = area ? text.indexOf(area) !== -1 : false;
+  // 예배 시간: "예배" 근처에 시간(9:00, 11시 등)이 있는지 봅니다.
+  let hasTime = false;
+  const timeRe = /(주일|수요|금요|새벽|예배)[^。\n]{0,60}?(\d{1,2}:\d{2}|\d{1,2}\s*시)/;
+  if (timeRe.test(text)) hasTime = true;
+  return {
+    ok: true,
+    kind: 'home',
+    engine: 'direct',
+    query: url,
+    hasName: hasName,
+    hasTime: hasTime,
+    hasArea: hasArea,
+    snippet: text.slice(0, 600)
+  };
+}
+
 module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   const kind = req.query && req.query.kind ? String(req.query.kind) : 'web';
@@ -303,6 +353,15 @@ module.exports = async (req, res) => {
     }
     if (!result.ok) {
       return res.status(200).json({ configured: true, ok: false, error: result.error || 'fetch failed', status: result.status || null, detail: result.detail || null });
+    }
+    return res.status(200).json(Object.assign({ configured: true }, result));
+  }
+  if (kind === 'home') {
+    // 홈페이지 주소로 직접 가져와 첫 화면 글자를 확인합니다. 키가 필요 없습니다.
+    const name = String(req.query && req.query.name ? req.query.name : '').trim();
+    const result = await homeCheck(q, name, area);
+    if (!result.ok) {
+      return res.status(200).json({ configured: true, ok: false, error: result.error || 'fetch failed' });
     }
     return res.status(200).json(Object.assign({ configured: true }, result));
   }
