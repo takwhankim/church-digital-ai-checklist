@@ -175,17 +175,14 @@ h2{
 .book-box h3{font-family:var(--font);font-weight:700;font-size:18px;letter-spacing:-0.01em;margin:0 0 8px}
 .book-box p{margin:0 0 12px;font-size:15px;line-height:1.8}
 .book-box .bib{font-size:14px;color:var(--muted);margin:0 0 16px}
-.buy-links{display:flex;gap:10px;flex-wrap:wrap}
+.buy-links{display:flex;gap:8px;flex-wrap:wrap}
 .buy-links a{
-  flex:1;text-align:center;display:inline-block;font-size:15px;font-weight:700;text-decoration:none;
-  padding:14px 10px;border-radius:6px;color:#fff;
+  flex:0 0 auto;display:inline-block;font-size:14px;font-weight:600;text-decoration:none;
+  padding:8px 16px;border-radius:999px;color:var(--ink);
+  background:#fff;border:1px solid var(--line);
 }
-.buy-links a:nth-child(1){background:#ff5722}
-.buy-links a:nth-child(1):hover{background:#e64a19}
-.buy-links a:nth-child(2){background:#e91e63}
-.buy-links a:nth-child(2):hover{background:#c2185b}
-.buy-links a:nth-child(3){background:#ef5350}
-.buy-links a:nth-child(3):hover{background:#e53935}
+.buy-links a:hover{background:#f5f7fa}
+.buy-links a:hover{background:#f5f7fa}
 .copy-result-row{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:24px 0 0}
 .copy-result-row p{font-size:13.5px;color:var(--muted);margin:0}
 .nav{
@@ -267,9 +264,8 @@ h2{
 <div id="cards"></div>
 
 <div class="book-box" id="bookBox">
-<h3>더 많은 방법은 책에 있습니다.</h3>
-<p>여기에 나온 네 가지 해결 방법은 끝까지 알려드렸습니다. 교회가 검색과 AI 시대에 준비할 더 많은 방법은 책에 있습니다.</p>
-<p class="bib">『교회 디지털 AI: 기술은 교회를 어떻게 바꿨을까』 김택환 지음 · 샘솟는기쁨 · 352쪽</p>
+<h3>『교회 디지털 AI: 기술은 교회를 어떻게 바꿨을까』에 더 많은 이야기들을 만날 수 있습니다.</h3>
+<p class="bib">김택환 지음 · 샘솟는기쁨 · 352쪽</p>
 <div class="buy-links">
 <a href="https://www.yes24.com/product/goods/202157364" target="_blank" rel="noopener">예스24에서 보기</a>
 <a href="https://www.aladin.co.kr/shop/wproduct.aspx?ItemId=407828983" target="_blank" rel="noopener">알라딘에서 보기</a>
@@ -882,9 +878,9 @@ function buildItems(d){
       homeProblem='';
     } else {
       homeGood=false;
-      homeVerdict='첫 화면에 '+missing.join(', ')+josa(missing.join(', '),'이','가')+' 보이지 않습니다';
-      homeReason='홈페이지 첫 화면 글자에서 '+missing.join(', ')+josa(missing.join(', '),'이','가')+' 확인되지 않습니다.';
-      homeProblem='첫 화면에 '+missing.join(', ')+josa(missing.join(', '),'이','가')+' 없어 처음 오는 분은 바로 알 수 없습니다.';
+      homeVerdict='첫 화면 글자에서 '+missing.join(', ')+josa(missing.join(', '),'이','가')+' 확인되지 않습니다';
+      homeReason='홈페이지 첫 화면 글자에서 '+missing.join(', ')+josa(missing.join(', '),'이','가')+' 확인되지 않았습니다. 글자로 확인되지 않은 항목이 히어로 배너 이미지 안에만 있으면 글자로는 읽지 못합니다. 이미지 안에 있는지 직접 확인하고, 없으면 첫 화면에 글자로 적으세요.';
+      homeProblem=missing.join(', ')+josa(missing.join(', '),'이','가')+' 글자로 적혀 있지 않으면 검색과 AI가 읽지 못합니다.';
     }
   } else if(homeLive && homeLive.state==='loading'){
     homeGood=null;
@@ -1601,7 +1597,7 @@ document.getElementById('copyResult').addEventListener('click',function(){
     }
     lines.push('');
   });
-  lines.push('더 많은 방법은 책에 있습니다.');
+  lines.push('『교회 디지털 AI: 기술은 교회를 어떻게 바꿨을까』에 더 많은 이야기들을 만날 수 있습니다.');
   lines.push('『교회 디지털 AI: 기술은 교회를 어떻게 바꿨을까』 김택환 지음 · 샘솟는기쁨 · 352쪽');
   lines.push('예스24: https://www.yes24.com/product/goods/202157364');
   lines.push('알라딘: https://www.aladin.co.kr/shop/wproduct.aspx?ItemId=407828983');
